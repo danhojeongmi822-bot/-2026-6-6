@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯第15届省赛第二次单片机代码错误分析报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .error-card {
+            background: #f8f9fa;
+            border-left: 5px solid #dc3545;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .error-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .error-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .error-number {
+            background: #dc3545;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+        }
+
+        .error-title {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .error-location {
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .error-location strong {
+            color: #856404;
+        }
+
+        .code-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .code-block {
+            background: #282c34;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .code-block-title {
+            color: white;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #444;
+        }
+
+        .code-block.error {
+            border: 2px solid #dc3545;
+        }
+
+        .code-block.correct {
+            border: 2px solid #28a745;
+        }
+
+        .code-block pre {
+            color: #abb2bf;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .error-highlight {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .correct-highlight {
+            background: rgba(40, 167, 69, 0.2);
+            color: #51cf66;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .error-reason {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .error-reason h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .error-reason p {
+            color: #6c757d;
+            line-height: 1.8;
+        }
+
+        .test-points {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .test-points h4 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+
+        .test-points ul {
+            margin-left: 20px;
+            color: #495057;
+        }
+
+        .test-points li {
+            margin: 5px 0;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .summary-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .summary-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .summary-list ul {
+            list-style: none;
+        }
+
+        .summary-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-list li:last-child {
+            border-bottom: none;
+        }
+
+        .advice-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .advice-card h3 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .advice-list {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .advice-list ol {
+            margin-left: 20px;
+            color: #495057;
+        }
+
+        .advice-list li {
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .code-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .badge-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-high {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .badge-medium {
+            background: #ffc107;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>蓝桥杯第15届省赛第二次单片机代码错误分析报告</h1>
+            <p>详细分析用户代码与标准答案的差异及错误原因</p>
+        </div>
+
+        <div class="content">
+            <!-- 概述部分 -->
+            <div class="section">
+                <h2 class="section-title">错误概述</h2>
+                <div style="background: #fff3cd; border-left: 5px solid #ffc107; padding: 20px; border-radius: 8px;">
+                    <p style="font-size: 1.1em; color: #856404; line-height: 1.8;">
+                        经过详细分析，用户代码共发现 <strong>10处关键错误</strong>，导致 <strong>8个测试点失败</strong>。
+                        主要问题集中在：数码管显示错误、温度突变报警逻辑错误、LED控制错误、DAC控制错误、按键逻辑错误等方面。
+                        其中，<strong>温度突变报警逻辑错误</strong>是导致多个测试点失败的核心问题。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 错误详情 -->
+            <div class="section">
+                <h2 class="section-title">错误详情</h2>
+
+                <!-- 错误1 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">1</div>
+                        <div class="error-title">温度界面数码管显示错误</div>
+                    </div>
+                    <span class="badge badge-medium">严重程度: 中</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第117行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>Seg_Buf[0] = <span class="error-highlight">13</span>;  // 错误：显示'P'而不是'C'</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>Seg_Buf[0] = <span class="correct-highlight">11</span>;  // C</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>在温度显示界面，数码管第一位应该显示字母'C'（表示摄氏度Celsius），但用户代码错误地使用了13（对应字母'P'）。正确的编码应该是11对应'C'。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li>可能影响温度显示相关的测试点</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误2 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">2</div>
+                        <div class="error-title">DAC界面数码管显示错误</div>
+                    </div>
+                    <span class="badge badge-medium">严重程度: 中</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第127行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>Seg_Buf[0] = <span class="error-highlight">11</span>;  // 错误：显示'C'而不是'A'</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>Seg_Buf[0] = <span class="correct-highlight">12</span>;  // A</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>在DAC显示界面，数码管第一位应该显示字母'A'（表示Analog模拟量），但用户代码错误地使用了11（对应字母'C'）。正确的编码应该是12对应'A'。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li>可能影响DAC显示相关的测试点</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误3 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">3</div>
+                        <div class="error-title">校准值界面数码管显示错误</div>
+                    </div>
+                    <span class="badge badge-medium">严重程度: 中</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第137行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>Seg_Buf[0] = <span class="error-highlight">17</span>;  // 错误：17不是有效的显示字符</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>Seg_Buf[0] = <span class="correct-highlight">13</span>;  // P</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>在校准值显示界面，数码管第一位应该显示字母'P'（表示Parameter参数），但用户代码错误地使用了17（这不是一个有效的显示字符编码）。正确的编码应该是13对应'P'。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li>可能影响校准值显示相关的测试点</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误4 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">4</div>
+                        <div class="error-title">负数显示符号错误</div>
+                    </div>
+                    <span class="badge badge-medium">严重程度: 中</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第143行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>Seg_Buf[6] = jiao_T&lt;0?<span class="error-highlight">18</span>:10;  // 错误：负号编码错误</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>Seg_Buf[6] = jiao_T&lt;0?<span class="correct-highlight">14</span>:10;  // 负号</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>在显示负数校准值时，负号的数码管编码应该是14，但用户代码错误地使用了18。这会导致负数显示不正确。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li>可能影响负数校准值显示相关的测试点</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误5 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">5</div>
+                        <div class="error-title">温度突变报警逻辑错误（核心错误）</div>
+                    </div>
+                    <span class="badge badge-critical">严重程度: 极高</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第182-221行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码（用户代码逻辑混乱）</div>
+                            <pre>// 用户代码的温度突变检测逻辑完全错误
+// 1. 没有正确实现"连续两次超过1度才报警"
+// 2. 温度上升和下降的判断混乱
+// 3. SOS_Long和SOS_Low标志位使用错误
+// 4. 缺少正确的状态机逻辑</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码（标准答案）</div>
+                            <pre>// 温度下降检测
+if (Temperature_Calibrate_Value_Float > temp) {
+    Temperature_Down_Flag = 1;
+    Temperature_Up_Wring = 0;  // 清除上升警告
+    Time_2s_Down = 0;
+
+    // 下降超过1度
+    if (Temperature_Calibrate_Value_Float - temp > 1) {
+        if (Temperature_Down_Wring == 0)
+            Temperature_Down_Wring = 1;  // 第一次
+        else {
+            Temperature_Wring = 1;  // 第二次，触发报警
+            Time_200ms_Light = 0;
+            Time_3s_Wring = 0;
+        }
+    } else {
+        Temperature_Down_Wring = 0;
+    }
+}
+// 温度上升检测逻辑类似...</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p><strong>这是导致多个测试点失败的核心错误。</strong>用户代码的温度突变检测逻辑存在严重问题：</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>没有正确实现"连续两次温度变化超过1度才触发报警"的逻辑</li>
+                            <li>温度上升和下降的判断条件混乱，导致误报或漏报</li>
+                            <li>标志位SOS_Long和SOS_Low的使用不符合题目要求</li>
+                            <li>缺少正确的状态机管理，无法准确跟踪温度变化趋势</li>
+                            <li>L4闪烁控制逻辑错误，导致报警时LED行为不正确</li>
+                        </ul>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li><strong>测试点4:</strong> 温度值23°C→35°C时，L4应该0.2s间隔切换亮灭状态，但指示灯闪烁问题error</li>
+                            <li><strong>测试点5:</strong> 3s后L4熄灭，但L4点亮（或L4未闪烁3s）</li>
+                            <li><strong>测试点12:</strong> 温度值47°C→18°C时，L4应该0.2s间隔切换亮灭状态，但指示灯闪烁问题error</li>
+                            <li><strong>测试点13:</strong> 3s后L1、L8点亮，其余指示灯熄灭(L4在3s内闪烁)，但存在错误状态指示灯(L4在3s内未闪烁)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误6 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">6</div>
+                        <div class="error-title">温度下降LED显示错误</div>
+                    </div>
+                    <span class="badge badge-high">严重程度: 高</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第256-267行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>if(<span class="error-highlight">f2000ms_L</span><=2000)  // 错误：应该是f2000ms_R
+{
+    LED_Buf[2] = 0;  // L3熄灭
+}</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>if(<span class="correct-highlight">f2000ms_R</span><=2000)  // 正确：温度下降时判断
+{
+    LED_Buf[2] = 0;  // L3熄灭
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>在温度下降时控制L3 LED的逻辑中，用户代码错误地使用了f2000ms_L（温度上升标志），而应该使用f2000ms_R（温度下降标志）。这导致温度下降时L3的显示行为不正确。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li><strong>测试点16:</strong> 温度值18°C→5°C，L1、L3、L8点亮，其余指示灯熄灭(同时温度下降时L3熄灭)，但其余指示灯熄灭</li>
+                            <li><strong>测试点18:</strong> 2s后L1、L8点亮，其余指示灯熄灭(温度下降时，L3为点亮)，但其余指示灯熄灭（或温度下降时，L3为点亮）</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误7 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">7</div>
+                        <div class="error-title">DAC温度控制判断错误</div>
+                    </div>
+                    <span class="badge badge-high">严重程度: 高</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第285行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>else if(<span class="error-highlight">T</span>>=40)  // 错误：应该判断T_new
+{
+    LED_Buf[0] = 0;  // L1熄灭
+}</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>else if(<span class="correct-highlight">T_new</span>>=40)  // 正确：判断校准后的温度
+{
+    LED_Buf[0] = 0;  // L1熄灭
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>在温度控制模式下，应该使用校准后的温度值T_new来判断是否达到40°C，但用户代码错误地使用了未校准的温度值T。这会导致温度控制不准确，继电器开关时机错误。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li><strong>测试点48:</strong> 温度控制模式，解锁状态，L1点亮，其余指示灯熄灭，但继电器断开</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误8 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">8</div>
+                        <div class="error-title">DAC按键加减逻辑错误</div>
+                    </div>
+                    <span class="badge badge-medium">严重程度: 中</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第74、89行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>// S4按键加
+DAC_Wire = DAC_Wire>=255?<span class="error-highlight">0</span>:DAC_Wire+5;  // 错误：到255应该保持255
+
+// S5按键减
+DAC_Wire = DAC_Wire<=0?<span class="error-highlight">255</span>:DAC_Wire-5;  // 错误：到0应该保持0</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>// S4按键加
+DAC_Wire = (DAC_Wire == 255) ? <span class="correct-highlight">255</span> : DAC_Wire + 5;  // 到255保持255
+
+// S5按键减
+DAC_Wire = (DAC_Wire == 0) ? <span class="correct-highlight">0</span> : DAC_Wire - 5;  // 到0保持0</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>DAC值的范围应该是0-255。用户代码在达到边界值时会循环（255→0或0→255），但正确的行为应该是保持在边界值不变。这不符合题目要求的边界处理逻辑。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li>可能影响DAC调节相关的测试点</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误9 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">9</div>
+                        <div class="error-title">校准值按键加减逻辑错误</div>
+                    </div>
+                    <span class="badge badge-medium">严重程度: 中</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第77、92行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>// S4按键加
+jiao_T = jiao_T>=9?<span class="error-highlight">-9</span>:jiao_T+1;  // 错误：到9应该保持9
+
+// S5按键减
+jiao_T = jiao_T<=-9?<span class="error-highlight">9</span>:jiao_T-1;  // 错误：到-9应该保持-9</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>// S4按键加
+Para_Calibrate_Ctrl = (Para_Calibrate_Ctrl == 9) ? <span class="correct-highlight">9</span> : Para_Calibrate_Ctrl + 1;
+
+// S5按键减
+Para_Calibrate_Ctrl = (Para_Calibrate_Ctrl == -9) ? <span class="correct-highlight">-9</span> : Para_Calibrate_Ctrl - 1;</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>校准值的范围应该是-9到+9。用户代码在达到边界值时会循环（9→-9或-9→9），但正确的行为应该是保持在边界值不变。这不符合题目要求的边界处理逻辑。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li>可能影响校准值调节相关的测试点</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 错误10 -->
+                <div class="error-card">
+                    <div class="error-header">
+                        <div class="error-number">10</div>
+                        <div class="error-title">继电器控制逻辑错误</div>
+                    </div>
+                    <span class="badge badge-high">严重程度: 高</span>
+
+                    <div class="error-location">
+                        <strong>错误位置:</strong> project/drover/main.c 第70-86行
+                    </div>
+
+                    <div class="code-comparison">
+                        <div class="code-block error">
+                            <div class="code-block-title">❌ 错误代码</div>
+                            <pre>// 用户代码直接在按键处理中控制继电器
+if(key == 4) {
+    <span class="error-highlight">Relay = !Relay;</span>  // 错误：直接控制继电器
+}</pre>
+                        </div>
+                        <div class="code-block correct">
+                            <div class="code-block-title">✅ 正确代码</div>
+                            <pre>// 应该通过工作模式变量控制
+if(key == 4) {
+    <span class="correct-highlight">Relay_Work_Mode = !Relay_Work_Mode;</span>  // 切换工作模式
+}
+// 在主循环中根据模式控制继电器
+if(Relay_Work_Mode == 0) {
+    // 自动模式逻辑
+} else {
+    // 手动模式逻辑
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="error-reason">
+                        <h4>错误原因</h4>
+                        <p>用户代码在按键处理中直接控制继电器的开关，但正确的做法应该是通过Relay_Work_Mode变量来切换工作模式（自动/手动），然后在主循环中根据当前模式来控制继电器。这种架构更清晰，也符合题目要求的状态机设计。</p>
+                    </div>
+
+                    <div class="test-points">
+                        <h4>影响的测试点</h4>
+                        <ul>
+                            <li><strong>测试点36:</strong> 手动控制，L8点亮，其余指示灯熄灭(同时，自动控制时，L1点亮)，但其余指示灯熄灭（或自动控制时，L1熄灭）</li>
+                            <li><strong>测试点48:</strong> 温度控制模式，解锁状态，L1点亮，其余指示灯熄灭，但继电器断开</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 总结部分 -->
+            <div class="section">
+                <h2 class="section-title">错误总结</h2>
+                <div class="summary-card">
+                    <h3>所有错误导致的扣分点汇总</h3>
+                    <div class="summary-list">
+                        <ul>
+                            <li><strong>测试点4:</strong> 温度上升报警时L4闪烁错误（错误5导致）</li>
+                            <li><strong>测试点5:</strong> 报警3s后L4未正确熄灭（错误5导致）</li>
+                            <li><strong>测试点12:</strong> 温度下降报警时L4闪烁错误（错误5导致）</li>
+                            <li><strong>测试点13:</strong> 报警期间L4未正确闪烁3s（错误5导致）</li>
+                            <li><strong>测试点16:</strong> 温度下降时L3显示错误（错误6导致）</li>
+                            <li><strong>测试点18:</strong> 温度下降2s后L3显示错误（错误6导致）</li>
+                            <li><strong>测试点36:</strong> 手动/自动模式切换时LED显示错误（错误10导致）</li>
+                            <li><strong>测试点48:</strong> 温度控制模式继电器控制错误（错误7和错误10导致）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>

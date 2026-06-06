@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯省赛错误详细分析</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            border-left: 4px solid #e74c3c;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+        .error-box {
+            background-color: #fdecea;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .error-title {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        .comparison-table th {
+            background-color: #e74c3c;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        .comparison-table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+        .comparison-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .user-code {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+        .perfect-code {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+        .critical {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .important {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .note {
+            color: #6c757d;
+            font-style: italic;
+        }
+        .summary {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 30px;
+            border: 1px solid #dee2e6;
+        }
+        .code-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        .code-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        .wrong-logic {
+            background-color: #f8d7da;
+            padding: 5px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+        .correct-logic {
+            background-color: #d1e7dd;
+            padding: 5px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+        .test-case {
+            background-color: #e2e3e5;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>蓝桥杯省赛错误详细分析</h1>
+        
+        <div class="error-box">
+            <div class="error-title">🚨 根据测试结果分析出的4个具体错误</div>
+        </div>
+
+        <h2>一、测试用例对比分析</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th width="10%">测试号</th>
+                    <th width="25%">测试条件</th>
+                    <th width="25%">正确结果</th>
+                    <th width="25%">你的结果</th>
+                    <th width="15%">错误分析</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>初始状态<br>温度23℃<br>距离16cm<br>ADC:0.2</td>
+                    <td>L1-L4点亮<br>其余指示灯熄灭</td>
+                    <td>存在错误状态指示灯</td>
+                    <td class="critical">L5-L7未正确熄灭</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>2s后距离22cm<br>1.5s后徘徊状态</td>
+                    <td>L1-L4、L8点亮<br>其余指示灯熄灭</td>
+                    <td>存在错误状态指示灯</td>
+                    <td class="critical">L5-L7未正确熄灭</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>距离40cm<br>温度参数30<br>距离参数30</td>
+                    <td>L1-L7均熄灭</td>
+                    <td>错误</td>
+                    <td class="critical">L5-L7未正确控制</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>5s后距离40→15cm<br>跑动状态</td>
+                    <td>L8闪烁间隔0.1s</td>
+                    <td>闪烁间隔error</td>
+                    <td class="critical">定时器中断未开启</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>二、具体错误原因分析</h2>
+        
+        <div class="error-box">
+            <div class="error-title">错误1：L5-L7没有被控制（最主要原因）</div>
+            <p><strong>现象：</strong>测试1、2、3都显示"存在错误状态指示灯"</p>
+            <p><strong>原因：</strong>你的代码中完全没有对<code>ucled[4]</code>、<code>ucled[5]</code>、<code>ucled[6]</code>的控制</p>
+            
+            <div class="code-section">
+                <div class="code-title">你的代码（Led_Proc函数）：</div>
+                <div class="user-code">
+void Led_Proc()
+{
+    if(L_Number==1)
+        ucled[7] = 0;
+    if(L_Number==2)
+        ucled[7] = 1;
+    if(L_Number==3)
+    {
+        if(f100ms_t)
+            ucled[7] = 1;
+        else
+            ucled[7] = 0;
+    }
+    if(Jing)
+    {
+        switch(N_nomber)
+        {
+            case 1:
+                ucled[0] = 1;
+                ucled[1] = 0;
+                ucled[2] = 0;
+                ucled[3] = 0;
+                break;
+            // ... 其他case
+        }		
+    }else
+    {
+        ucled[0] = 0;
+        ucled[1] = 0;
+        ucled[2] = 0;
+        ucled[3] = 0;
+    }
+    // <span class="critical">缺少对ucled[4]、ucled[5]、ucled[6]的控制！</span>
+}
+                </div>
+            </div>
+            
+            <p><strong>问题：</strong></p>
+            <ul>
+                <li>ucled[4]对应L5</li>
+                <li>ucled[5]对应L6</li>
+                <li>ucled[6]对应L7</li>
+            </ul>
+            <p>题目要求"L1-L7均熄灭"时，你的代码没有将L5-L7设置为0，导致这些LED状态不确定（可能是随机亮灭）。</p>
+        </div>
+
+        <div class="error-box">
+            <div class="error-title">错误2：定时器中断未正确开启</div>
+            <p><strong>现象：</strong>测试4显示"指示灯闪烁间隔error"</p>
+            <p><strong>原因：</strong>你的<code>Timer1Init()</code>函数中缺少关键的中断开启代码</p>
+            
+            <div class="code-section">
+                <div class="code-title">你的Timer1Init()函数：</div>
+                <div class="user-code">
+void Timer1Init(void)		//1毫秒@12.000MHz
+{
+	AUXR &= 0x7F;			//定时器时钟12T模式
+	TMOD &= 0x0F;			//设置定时器模式
+	TL1 = 0x18;				//设置定时初始值
+	TH1 = 0xFC;				//设置定时初始值
+	TF1 = 0;				//清除TF1标志
+	TR1 = 1;				//定时器1开始计时
+	<span class="critical">// 缺少 ET1 = 1; 和 EA = 1;</span>
+}
+                </div>
+            </div>
+            
+            <div class="code-section">
+                <div class="code-title">满分代码的Timer1Init()函数：</div>
+                <div class="perfect-code">
+void Timer1Init(void) // 1毫秒@12.000MHz
+{
+    AUXR &= 0xBF; // 定时器时钟12T模式
+    TMOD &= 0x0F; // 设置定时器模式
+    TL1 = 0x18;   // 设置定时初值
+    TH1 = 0xFC;   // 设置定时初值
+    TF1 = 0;      // 清除TF1标志
+    TR1 = 1;      // 定时器1开始计时
+    <span style="color: green;">ET1 = 1;</span>  // 开启定时器1中断
+    <span style="color: green;">EA = 1;</span>   // 开启总中断
+}
+                </div>
+            </div>
+            
+            <p><strong>影响：</strong></p>
+            <ul>
+                <li>f100ms不会增加，导致L8无法闪烁</li>
+                <li>Key_Slow不会增加，按键消抖失效</li>
+                <li>Seg_Slow不会增加，数码管刷新失效</li>
+                <li>所有依赖定时器中断的功能都会失效</li>
+            </ul>
+        </div>
+
+        <div class="error-box">
+            <div class="error-title">错误3：ADC通道地址可能错误</div>
+            <p><strong>现象：</strong>可能导致光强等级判断错误</p>
+            <p><strong>原因：</strong>ADC通道地址不一致</p>
+            
+            <div class="code-section">
+                <div class="code-title">对比：</div>
+                <div class="user-code">
+// 你的代码：
+ADC_Guang = (float)ADC_Read(0x41)/255.0f*5.0f;
+                </div>
+                <div class="perfect-code">
+// 满分代码：
+temp=Ad_Read(0x03);
+                </div>
+            </div>
+            
+            <p><strong>分析：</strong></p>
+            <ul>
+                <li>你的代码使用通道0x41</li>
+                <li>满分代码使用通道0x03</li>
+                <li>PCF8591的通道地址通常是0x00-0x03</li>
+                <li>0x41可能不是正确的通道地址</li>
+            </ul>
+        </div>
+
+        <h2>三、代码差异详细对比</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>对比项</th>
+                    <th>你的代码</th>
+                    <th>满分代码</th>
+                    <th>问题</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>L1-L4控制</td>
+                    <td>✅ 正确<br>接近时根据光强点亮</td>
+                    <td>❌ 错误<br>无论是否接近都点亮</td>
+                    <td>你的代码更正确</td>
+                </tr>
+                <tr>
+                    <td>L5-L7控制</td>
+                    <td>❌ 缺失<br>没有控制代码</td>
+                    <td>✅ 正确<br>始终设为0</td>
+                    <td>你的代码缺失</td>
+                </tr>
+                <tr>
+                    <td>L8控制</td>
+                    <td>✅ 逻辑正确</td>
+                    <td>✅ 逻辑正确</td>
+                    <td>均可</td>
+                </tr>
+                <tr>
+                    <td>定时器初始化</td>
+                    <td>❌ 缺少ET1和EA</td>
+                    <td>✅ 完整</td>
+                    <td>你的代码缺失</td>
+                </tr>
+                <tr>
+                    <td>ADC通道</td>
+                    <td>0x41</td>
+                    <td>0x03</td>
+                    <td>可能错误</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>四、满分代码的LED控制逻辑</h2>
+        
+        <div class="code-section">
+            <div class="code-title">满分代码的Led_Proc函数：</div>
+            <div class="perfect-code">
+void Led_Proc()
+{
+    bit Temp_Relay_Flag;
+    //继电器和LED没有锁定的时候
+    if(!Relay_Led_Lock)
+    {
+        ucLed[0]=(Light_Level>=1);
+        ucLed[1]=(Light_Level>=2);
+        ucLed[2]=(Light_Level>=3);
+        ucLed[3]=(Light_Level>=4);
+        <span style="color: green;">ucLed[4]=0;  // L5始终熄灭</span>
+        <span style="color: green;">ucLed[5]=0;  // L6始终熄灭</span>
+        <span style="color: green;">ucLed[6]=0;  // L7始终熄灭</span>
+        Temp_Relay_Flag=(Close_Flag&&Hot_Flag);
+        if((Relay_Flag==0)&&(Temp_Relay_Flag==1))
+            Relay_Conut++;
+        Relay_Flag=Temp_Relay_Flag;
+        Relay(Relay_Flag);
+    }
+    if(Stay_State)
+        ucLed[7]=0;
+    else if(Paralysis_State)
+        ucLed[7]=1;
+    else if(Run_State)
+        ucLed[7]=Led_Blink_Flag;
+    Led_Disp(ucLed);
+}
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>总结：你的代码有3个主要问题</h3>
+            <ol>
+                <li><strong class="critical">L5-L7没有被控制</strong> - 这是导致"存在错误状态指示灯"的直接原因</li>
+                <li><strong class="critical">定时器中断未开启</strong> - 这是导致"闪烁间隔error"的直接原因</li>
+                <li><strong class="important">ADC通道可能错误</strong> - 可能导致光强等级判断错误</li>
+            </ol>
+            <p><strong>修复建议：</strong></p>
+            <ol>
+                <li>在Led_Proc函数中添加<code>ucled[4]=0; ucled[5]=0; ucled[6]=0;</code></li>
+                <li>在Timer1Init函数中添加<code>ET1=1; EA=1;</code></li>
+                <li>检查ADC通道地址是否正确</li>
+            </ol>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; color: #7f8c8d; font-size: 12px;">
+            <p>蓝桥杯省赛错误详细分析报告</p>
+            <p>生成时间：2026年3月25日</p>
+        </div>
+    </div>
+</body>
+</html>

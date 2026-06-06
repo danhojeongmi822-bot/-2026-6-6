@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯第14届省赛失分分析报告（修正版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimSun', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin: 25px 0 15px 0;
+        }
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .score-card h3 {
+            color: white;
+            margin: 0 0 10px 0;
+            font-size: 1em;
+        }
+
+        .score-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .error-type {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .type-display { background: #e74c3c; color: white; }
+        .type-logic { background: #3498db; color: white; }
+        .type-data { background: #f39c12; color: white; }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .code-title {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px 5px 0 0;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comparison-item.error {
+            border-color: #e74c3c;
+        }
+
+        .comparison-item.correct {
+            border-color: #27ae60;
+        }
+
+        .comparison-header {
+            padding: 10px 15px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .comparison-item.error .comparison-header {
+            background: #e74c3c;
+        }
+
+        .comparison-item.correct .comparison-header {
+            background: #27ae60;
+        }
+
+        .comparison-content {
+            padding: 15px;
+            background: #2d2d2d;
+        }
+
+        .comparison-content pre {
+            margin: 0;
+            color: #f8f8f2;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid;
+        }
+
+        .alert-danger {
+            background: #fee;
+            border-color: #e74c3c;
+            color: #c0392b;
+        }
+
+        .alert-warning {
+            background: #fef5e7;
+            border-color: #f39c12;
+            color: #d68910;
+        }
+
+        .alert-info {
+            background: #ebf5fb;
+            border-color: #3498db;
+            color: #2874a6;
+        }
+
+        .alert-success {
+            background: #eafaf1;
+            border-color: #27ae60;
+            color: #1e8449;
+        }
+
+        .variable-table {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .variable-table table {
+            box-shadow: none;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 蓝桥杯第14届省赛失分分析报告</h1>
+            <p class="subtitle">详细代码对比与修正建议（修正版）</p>
+        </header>
+
+        <div class="content">
+            <!-- 成绩概览 -->
+            <div class="section">
+                <h2>📊 成绩概览</h2>
+                <div class="score-summary">
+                    <div class="score-card">
+                        <h3>总分</h3>
+                        <div class="number">100分</div>
+                    </div>
+                    <div class="score-card">
+                        <h3>实际得分</h3>
+                        <div class="number">70分</div>
+                    </div>
+                    <div class="score-card">
+                        <h3>失分</h3>
+                        <div class="number">30分</div>
+                    </div>
+                    <div class="score-card">
+                        <h3>失分率</h3>
+                        <div class="number">30%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 变量名对照表 -->
+            <div class="section">
+                <h2>📝 变量名对照表</h2>
+                <div class="alert alert-info">
+                    <strong>重要提示：</strong>以下分析中严格区分用户代码和满分代码的变量名，请仔细对照！
+                </div>
+
+                <div class="variable-table">
+                    <h3>用户代码变量名</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>变量名</th>
+                                <th>含义</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>Temperature_Value</code></td><td>温度值</td></tr>
+                            <tr><td><code>Humidity_Value</code></td><td>湿度值</td></tr>
+                            <tr><td><code>Temperature_MAX</code></td><td>最大温度</td></tr>
+                            <tr><td><code>Temperature_Average_10x</code></td><td>温度平均值×10</td></tr>
+                            <tr><td><code>Humidity_Average_10x</code></td><td>湿度平均值×10</td></tr>
+                            <tr><td><code>Triggered_Num</code></td><td>采集次数</td></tr>
+                            <tr><td><code>Seg_Show_Mode</code></td><td>界面显示模式（0=时间，1=回显，2=参数）</td></tr>
+                            <tr><td><code>Echo_Show_Mode</code></td><td>回显模式（0=温度，1=湿度，2=时间）</td></tr>
+                            <tr><td><code>Triggered_Acquisition</code></td><td>触发采集标志</td></tr>
+                            <tr><td><code>Error_Acquisition_Flag</code></td><td>无效采集标志</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="variable-table">
+                    <h3>满分代码变量名</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>变量名</th>
+                                <th>含义</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>T</code></td><td>温度</td></tr>
+                            <tr><td><code>Shu_Du</code></td><td>湿度</td></tr>
+                            <tr><td><code>T_MAX</code></td><td>最大温度</td></tr>
+                            <tr><td><code>number</code></td><td>采集次数</td></tr>
+                            <tr><td><code>ui</code></td><td>界面状态（0=时间，1=回显，2=参数，3=采集）</td></tr>
+                            <tr><td><code>ui_huixian</code></td><td>回显界面（0=温度，1=湿度，2=时间）</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 失分明细表 -->
+            <div class="section">
+                <h2>📋 失分明细表</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>测试点描述</th>
+                            <th>失分类型</th>
+                            <th>失分原因</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>8</td>
+                            <td>采集界面LED2点亮</td>
+                            <td><span class="error-type type-logic">逻辑错误</span></td>
+                            <td>LED显示逻辑错误，采集时应点亮LED2</td>
+                        </tr>
+                        <tr>
+                            <td>17</td>
+                            <td>采集界面湿度显示</td>
+                            <td><span class="error-type type-display">显示错误</span></td>
+                            <td>湿度为0时应显示横杠，而非数字0</td>
+                        </tr>
+                        <tr>
+                            <td>19</td>
+                            <td>回显界面数据显示（采集次数<2）</td>
+                            <td><span class="error-type type-logic">逻辑错误</span></td>
+                            <td>采集次数判断条件错误，应为<2而非==0</td>
+                        </tr>
+                        <tr>
+                            <td>20</td>
+                            <td>回显界面数据显示（采集次数≥2）</td>
+                            <td><span class="error-type type-logic">逻辑错误</span></td>
+                            <td>采集次数判断条件错误，应为<2而非==0</td>
+                        </tr>
+                        <tr>
+                            <td>22</td>
+                            <td>采集界面LED显示</td>
+                            <td><span class="error-type type-logic">逻辑错误</span></td>
+                            <td>LED显示逻辑错误，缺少采集界面状态</td>
+                        </tr>
+                        <tr>
+                            <td>25</td>
+                            <td>采集界面湿度显示（无效采集）</td>
+                            <td><span class="error-type type-display">显示错误</span></td>
+                            <td>湿度为0时应显示横杠，而非字母A</td>
+                        </tr>
+                        <tr>
+                            <td>28</td>
+                            <td>温度回显平均值显示</td>
+                            <td><span class="error-type type-data">数据错误</span></td>
+                            <td>显示了平均值，应显示当前温度值</td>
+                        </tr>
+                        <tr>
+                            <td>29</td>
+                            <td>采集界面湿度显示（正常采集）</td>
+                            <td><span class="error-type type-display">显示错误</span></td>
+                            <td>湿度为0时应显示横杠，而非数字0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 失分点详细分析 -->
+            <div class="section">
+                <h2>🔍 失分点详细分析</h2>
+
+                <!-- 失分点1 -->
+                <h3>失分点1：采集界面湿度显示错误（序号17、25、29）</h3>
+
+                <div class="alert alert-danger">
+                    <strong>核心问题：</strong>当湿度值为0时，应该显示横杠（--），而不是数字0或字母A。
+                </div>
+
+                <h4>代码对比</h4>
+                <div class="comparison">
+                    <div class="comparison-item error">
+                        <div class="comparison-header">❌ 用户错误代码（main.c:205-207）</div>
+                        <div class="comparison-content">
+                            <pre>// 采集界面
+Seg_Buf[0] = 16; // E
+Seg_Buf[1] = 10;
+Seg_Buf[2] = 10;
+Seg_Buf[3] = Temperature_Value / 10 % 10;
+Seg_Buf[4] = Temperature_Value % 10;
+Seg_Buf[5] = 11; //-
+// 如果是无效采集，显示17(A)
+Seg_Buf[6] = (Error_Acquisition_Flag) ? 17 : Humidity_Value / 10 % 10;
+Seg_Buf[7] = (Error_Acquisition_Flag) ? 17 : Humidity_Value % 10;</pre>
+                        </div>
+                    </div>
+
+                    <div class="comparison-item correct">
+                        <div class="comparison-header">✅ 满分代码（main.c:242-263）</div>
+                        <div class="comparison-content">
+                            <pre>case 3://温湿度界面
+    Seg_Buf[0] = 15;  // E
+    Seg_Buf[1] = 10;
+    Seg_Buf[2] = 10;
+    Seg_Buf[3] = (unsigned char)T/10;
+    Seg_Buf[4] = (unsigned char)T%10;
+    Seg_Buf[5] = 19;  // -
+    if(!Shu_Du)  // 如果湿度为0
+    {
+        Seg_Buf[6] = 11;  // 显示横杠
+        Seg_Buf[7] = 11;
+    }else
+    {
+        Seg_Buf[6] = Shu_Du/10;
+        Seg_Buf[7] = Shu_Du%10;
+    }</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>错误分析：</strong>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>用户代码使用 <code>Error_Acquisition_Flag</code> 判断是否显示字母A，但没有判断 <code>Humidity_Value</code> 是否为0</li>
+                        <li>当湿度为0时，直接显示 <code>Humidity_Value % 10</code> 结果为0，而不是横杠</li>
+                        <li>满分代码使用 <code>if(!Shu_Du)</code> 判断湿度是否为0，为0时显示横杠（11）</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>修改建议：</strong>
+                    <pre style="background: white; padding: 10px; border-radius: 5px; margin-top: 10px;">// 修正后的代码
+if(Error_Acquisition_Flag)
+{
+    Seg_Buf[6] = 17;  // A
+    Seg_Buf[7] = 17;  // A
+}
+else if(Humidity_Value == 0)  // 湿度为0时显示横杠
+{
+    Seg_Buf[6] = 11;  // -
+    Seg_Buf[7] = 11;  // -
+}
+else
+{
+    Seg_Buf[6] = Humidity_Value / 10 % 10;
+    Seg_Buf[7] = Humidity_Value % 10;
+}</pre>
+                </div>
+
+                <!-- 失分点2 -->
+                <h3>失分点2：回显界面数据不显示（序号19、20）</h3>
+
+                <div class="alert alert-danger">
+                    <strong>核心问题：</strong>采集次数判断条件错误，应该是 <code>number < 2</code> 而不是 <code>Triggered_Num == 0</code>。
+                </div>
+
+                <h4>代码对比</h4>
+                <div class="comparison">
+                    <div class="comparison-item error">
+                        <div class="comparison-header">❌ 用户错误代码（main.c:148-153）</div>
+                        <div class="comparison-content">
+                            <pre>case 0:
+    /* 温度回显界面 */
+    Seg_Buf[0] = 12; // C
+    Seg_Buf[1] = 10;
+    // 判断采集次数是否为0
+    Seg_Buf[2] = (Triggered_Num == 0) ? 10 : Temperature_MAX / 10 % 10;
+    Seg_Buf[3] = (Triggered_Num == 0) ? 10 : Temperature_MAX % 10;
+    Seg_Buf[4] = (Triggered_Num == 0) ? 10 : 11;
+    Seg_Buf[5] = (Triggered_Num == 0) ? 10 : Temperature_Average_10x / 100 % 10;
+    Seg_Buf[6] = (Triggered_Num == 0) ? 10 : Temperature_Average_10x / 10 % 10 + ',';
+    Seg_Buf[7] = (Triggered_Num == 0) ? 10 : Temperature_Average_10x % 10;</pre>
+                        </div>
+                    </div>
+
+                    <div class="comparison-item correct">
+                        <div class="comparison-header">✅ 满分代码（main.c:151-174）</div>
+                        <div class="comparison-content">
+                            <pre>case 0://温度回显
+    Seg_Buf[0] = 13;
+    Seg_Buf[1] = 10;
+    if(number<2)  // 采集次数小于2
+    {
+        Seg_Buf[2] = 10;
+        Seg_Buf[3] = 10;
+        Seg_Buf[4] = 10;
+        Seg_Buf[5] = 10;
+        Seg_Buf[6] = 10;
+        Seg_Buf[7] = 10;
+    }else
+    {
+        Seg_Buf[2] = (unsigned char)T_MAX/10;
+        Seg_Buf[3] = (unsigned char)T_MAX%10;
+        Seg_Buf[4] = 19;
+        Seg_Buf[5] = (unsigned char)T/10;
+        Seg_Buf[6] = (unsigned char)T%10+',';
+        Seg_Buf[7] = (unsigned char)(T*10)%10;
+    }</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>错误分析：</strong>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>用户代码判断条件为 <code>Triggered_Num == 0</code>，只有采集次数为0时才不显示数据</li>
+                        <li>但题目要求采集次数小于2时不显示数据（因为需要至少2次采集才能计算平均值和最大值）</li>
+                        <li>满分代码使用 <code>if(number < 2)</code>，正确处理了采集次数为0和1的情况</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>修改建议：</strong>
+                    <pre style="background: white; padding: 10px; border-radius: 5px; margin-top: 10px;">// 修正后的代码
+if(Triggered_Num < 2)  // 采集次数小于2时不显示数据
+{
+    Seg_Buf[2] = 10;
+    Seg_Buf[3] = 10;
+    Seg_Buf[4] = 10;
+    Seg_Buf[5] = 10;
+    Seg_Buf[6] = 10;
+    Seg_Buf[7] = 10;
+}
+else
+{
+    Seg_Buf[2] = Temperature_MAX / 10 % 10;
+    Seg_Buf[3] = Temperature_MAX % 10;
+    Seg_Buf[4] = 11;  // -
+    Seg_Buf[5] = Temperature_Average_10x / 100 % 10;
+    Seg_Buf[6] = Temperature_Average_10x / 10 % 10 + ',';
+    Seg_Buf[7] = Temperature_Average_10x % 10;
+}</pre>
+                </div>
+
+                <!-- 失分点3 -->
+                <h3>失分点3：温度回显平均值错误（序号28）</h3>
+
+                <div class="alert alert-danger">
+                    <strong>核心问题：</strong>温度回显界面显示的是平均值 <code>Temperature_Average_10x</code>，应该显示当前温度值 <code>Temperature_Value</code>。
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>错误分析：</strong>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>用户代码在温度回显界面显示 <code>Temperature_Average_10x</code>（平均值×10）</li>
+                        <li>满分代码显示 <code>T</code>（当前温度值）</li>
+                        <li>回显界面应该显示：最大温度 - 当前温度（带小数点）</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>修改建议：</strong>
+                    <pre style="background: white; padding: 10px; border-radius: 5px; margin-top: 10px;">// 修正后的代码
+Seg_Buf[5] = Temperature_Value / 10;
+Seg_Buf[6] = Temperature_Value % 10 + ',';  // 加小数点
+Seg_Buf[7] = (Temperature_Value * 10) % 10;  // 小数位</pre>
+                </div>
+
+                <!-- 失分点4 -->
+                <h3>失分点4：LED显示逻辑错误（序号8、22）</h3>
+
+                <div class="alert alert-danger">
+                    <strong>核心问题：</strong>LED显示逻辑不完整，缺少采集界面状态的判断。
+                </div>
+
+                <h4>代码对比</h4>
+                <div class="comparison">
+                    <div class="comparison-item error">
+                        <div class="comparison-header">❌ 用户错误代码</div>
+                        <div class="comparison-content">
+                            <pre>ucLed[0] = (Seg_Show_Mode == 0) && (Triggered_Acquisition == 0);
+ucLed[1] = (Seg_Show_Mode == 1) && (Triggered_Acquisition == 0);
+ucLed[2] = Triggered_Acquisition;</pre>
+                        </div>
+                    </div>
+
+                    <div class="comparison-item correct">
+                        <div class="comparison-header">✅ 满分代码</div>
+                        <div class="comparison-content">
+                            <pre>if(ui==0) ucled[0] = 1; else ucled[0] = 0;  // 时间界面
+if(ui==1) ucled[1] = 1; else ucled[1] = 0;  // 回显界面
+if(ui==3) ucled[2] = 1; else ucled[2] = 0;  // 采集界面</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>错误分析：</strong>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>用户代码使用 <code>Triggered_Acquisition</code> 标志控制LED2，但这个标志在采集过程中可能不稳定</li>
+                        <li>满分代码使用界面状态 <code>ui</code> 来控制LED，当 <code>ui==3</code>（采集界面）时点亮LED2</li>
+                        <li>用户代码缺少采集界面的独立状态，导致LED显示不正确</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>修改建议：</strong>
+                    <pre style="background: white; padding: 10px; border-radius: 5px; margin-top: 10px;">// 方案1：增加采集界面状态
+// 在Seg_Show_Mode中增加状态3表示采集界面
+ucLed[0] = (Seg_Show_Mode == 0);  // 时间界面
+ucLed[1] = (Seg_Show_Mode == 1);  // 回显界面
+ucLed[2] = (Seg_Show_Mode == 3);  // 采集界面
+
+// 方案2：使用采集标志但确保状态正确
+ucLed[0] = (Seg_Show_Mode == 0) && (!Triggered_Acquisition);
+ucLed[1] = (Seg_Show_Mode == 1) && (!Triggered_Acquisition);
+ucLed[2] = (Triggered_Acquisition);  // 采集时点亮LED2</pre>
+                </div>
+
+                <!-- 失分点5 -->
+                <h3>失分点5：界面切换逻辑缺陷</h3>
+
+                <div class="alert alert-danger">
+                    <strong>核心问题：</strong>用户代码缺少采集时保存和恢复界面状态的逻辑。
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>错误分析：</strong>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>满分代码在进入采集界面时保存当前界面状态，采集结束后恢复</li>
+                        <li>用户代码直接使用 <code>Triggered_Acquisition</code> 标志，没有保存界面状态</li>
+                        <li>这导致采集结束后可能无法正确返回原界面</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>修改建议：</strong>
+                    <pre style="background: white; padding: 10px; border-radius: 5px; margin-top: 10px;">// 增加界面状态保存变量
+unsigned char Saved_Show_Mode = 0;
+
+// 进入采集时保存界面状态
+if(Triggered_Acquisition && !Last_Triggered_Acquisition)
+{
+    Saved_Show_Mode = Seg_Show_Mode;
+    Seg_Show_Mode = 3;  // 切换到采集界面
+}
+
+// 采集结束后恢复界面状态
+if(!Triggered_Acquisition && Last_Triggered_Acquisition)
+{
+    Seg_Show_Mode = Saved_Show_Mode;
+}
+
+Last_Triggered_Acquisition = Triggered_Acquisition;</pre>
+                </div>
+            </div>
+
+            <!-- 总结与建议 -->
+            <div class="section">
+                <h2>💡 总结与建议</h2>
+
+                <h3>主要失分原因</h3>
+                <div class="alert alert-info">
+                    <ol style="margin: 10px 0 0 20px;">
+                        <li><strong>边界条件处理不当：</strong>湿度为0时应显示横杠，而不是数字0</li>
+                        <li><strong>判断条件错误：</strong>采集次数应判断 <code>&lt; 2</code> 而不是 <code>== 0</code></li>
+                        <li><strong>数据显示错误：</strong>回显界面应显示当前值而不是平均值</li>
+                        <li><strong>状态管理缺陷：</strong>LED显示逻辑不完整，缺少采集界面状态</li>
+                        <li><strong>界面切换逻辑：</strong>缺少界面状态保存和恢复机制</li>
+                    </ol>
+                </div>
+
+                <h3>改进建议</h3>
+                <div class="alert alert-success">
+                    <h4>1. 完善边界条件检查</h4>
+                    <p>在显示数据前，务必检查特殊值（如0、负数等），根据题目要求显示特殊字符。</p>
+
+                    <h4>2. 仔细阅读题目要求</h4>
+                    <p>题目中明确要求"采集次数小于2时不显示数据"，不要想当然地认为是"等于0"。</p>
+
+                    <h4>3. 使用状态机管理界面</h4>
+                    <p>建议使用完整的状态机来管理界面切换，包括：</p>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>时间界面（状态0）</li>
+                        <li>回显界面（状态1）</li>
+                        <li>参数界面（状态2）</li>
+                        <li>采集界面（状态3）</li>
+                    </ul>
+
+                    <h4>4. 变量命名规范</h4>
+                    <p>虽然用户代码的变量名更具描述性，但在复杂逻辑中容易出错。建议：</p>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>使用简洁的变量名（如 <code>T</code>、<code>ui</code>）</li>
+                        <li>在注释中详细说明变量含义</li>
+                        <li>保持代码简洁，避免过长的三元运算符</li>
+                    </ul>
+
+                    <h4>5. 测试策略</h4>
+                    <p>重点测试边界条件：</p>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>采集次数为0、1、2时的显示</li>
+                        <li>湿度为0时的显示</li>
+                        <li>温度为负数时的显示</li>
+                        <li>界面切换时LED的状态</li>
+                    </ul>
+                </div>
+
+                <h3>关键代码修正清单</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>位置</th>
+                            <th>原代码问题</th>
+                            <th>修正方案</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>采集界面湿度显示</td>
+                            <td>未判断湿度是否为0</td>
+                            <td>增加 <code>if(Humidity_Value == 0)</code> 判断</td>
+                        </tr>
+                        <tr>
+                            <td>回显界面数据显示</td>
+                            <td>判断条件为 <code>== 0</code></td>
+                            <td>改为 <code>&lt; 2</code></td>
+                        </tr>
+                        <tr>
+                            <td>温度回显平均值</td>
+                            <td>显示 <code>Temperature_Average_10x</code></td>
+                            <td>改为显示 <code>Temperature_Value</code></td>
+                        </tr>
+                        <tr>
+                            <td>LED显示逻辑</td>
+                            <td>缺少采集界面状态</td>
+                            <td>增加状态3或使用独立标志</td>
+                        </tr>
+                        <tr>
+                            <td>界面切换</td>
+                            <td>未保存界面状态</td>
+                            <td>增加状态保存和恢复逻辑</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 学习要点 -->
+            <div class="section">
+                <h2>📚 学习要点</h2>
+
+                <div class="alert alert-info">
+                    <h4>蓝桥杯单片机竞赛常见陷阱</h4>
+                    <ol style="margin: 10px 0 0 20px;">
+                        <li><strong>边界条件：</strong>特别注意0值、负值、最大值的处理</li>
+                        <li><strong>判断条件：</strong>区分 <code>==</code>、<code>&lt;</code>、<code>&lt;=</code> 的使用场景</li>
+                        <li><strong>状态管理：</strong>使用完整的状态机，避免标志位混乱</li>
+                        <li><strong>数据显示：</strong>明确区分当前值、平均值、最大值</li>
+                        <li><strong>LED控制：</strong>LED状态应与界面状态一一对应</li>
+                        <li><strong>测试覆盖：</strong>每个功能都要测试正常情况和边界情况</li>
+                    </ol>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h4>调试技巧</h4>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li>使用串口输出调试信息，实时查看变量值</li>
+                        <li>在关键位置设置断点，观察程序执行流程</li>
+                        <li>使用LED闪烁来指示程序执行到某个位置</li>
+                        <li>编写测试用例，覆盖所有可能的输入组合</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>蓝桥杯第14届省赛失分分析报告（修正版）</p>
+            <p>生成日期：2026-03-12</p>
+            <p>祝您在下次比赛中取得更好的成绩！💪</p>
+        </footer>
+    </div>
+</body>
+</html>

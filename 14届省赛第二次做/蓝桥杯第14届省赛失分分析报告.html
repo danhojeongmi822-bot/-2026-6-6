@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯第14届省赛失分分析报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .overview {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .overview h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .overview ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .overview li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .overview li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            font-size: 1.2em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9ff;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .card h3 {
+            color: #667eea;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+
+        .card h4 {
+            color: #764ba2;
+            font-size: 1.1em;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .problem-desc {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .reason {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #dc3545;
+        }
+
+        .solution {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .code-block .comment {
+            color: #75715e;
+        }
+
+        .code-block .keyword {
+            color: #f92672;
+        }
+
+        .code-block .string {
+            color: #e6db74;
+        }
+
+        .code-block .function {
+            color: #66d9ef;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-high {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .badge-medium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-low {
+            background: #28a745;
+            color: white;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .summary h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .summary ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .summary li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .summary li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>蓝桥杯第14届省赛失分分析报告</h1>
+            <p>详细分析失分原因及改进建议</p>
+        </div>
+
+        <div class="content">
+            <!-- 概览部分 -->
+            <div class="overview">
+                <h3>失分概览</h3>
+                <ul>
+                    <li>总失分项目：5个核心问题</li>
+                    <li>涉及测试序号：8, 17, 19, 20, 22, 25, 28, 29</li>
+                    <li>主要问题类型：显示逻辑错误、判断条件错误、状态管理混乱</li>
+                    <li>影响范围：采集界面、回显界面、参数界面、LED控制</li>
+                </ul>
+            </div>
+
+            <!-- 失分项目表格 -->
+            <div class="section">
+                <h2 class="section-title">失分项目汇总</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>测试序号</th>
+                            <th>问题描述</th>
+                            <th>严重程度</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>8</td>
+                            <td>计时回显界面LED显示错误</td>
+                            <td><span class="badge badge-high">高</span></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>17, 25, 29</td>
+                            <td>采集界面湿度显示AA而非实际值</td>
+                            <td><span class="badge badge-critical">严重</span></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>19, 20</td>
+                            <td>回显界面数据不显示</td>
+                            <td><span class="badge badge-critical">严重</span></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>22</td>
+                            <td>参数界面LED异常</td>
+                            <td><span class="badge badge-medium">中</span></td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>28</td>
+                            <td>温度回显平均值计算错误</td>
+                            <td><span class="badge badge-high">高</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 详细分析 -->
+            <div class="section">
+                <h2 class="section-title">详细失分分析</h2>
+
+                <!-- 问题1：采集界面湿度显示 -->
+                <div class="card">
+                    <h3>问题1：采集界面湿度显示错误 <span class="badge badge-critical">严重</span></h3>
+
+                    <div class="problem-desc">
+                        <h4>问题描述</h4>
+                        <p>测试序号17、25、29中，采集界面湿度显示为"AA"而非实际湿度值。正确应显示"--"（对应数码管显示11）。</p>
+                    </div>
+
+                    <div class="reason">
+                        <h4>失分原因</h4>
+                        <p>判断条件使用了<code>Error_Acquisition_Flag</code>标志位，而非直接判断湿度值是否为0。当湿度传感器未连接或读取失败时，湿度值为0，但<code>Error_Acquisition_Flag</code>可能未被正确设置，导致显示错误的"AA"（对应数码管显示17）。</p>
+                    </div>
+
+                    <h4>错误代码</h4>
+                    <div class="code-block">
+<span class="comment">// 错误的判断逻辑</span>
+<span class="keyword">if</span> (Error_Acquisition_Flag == <span class="string">1</span>) {
+    <span class="function">Display_Nixietube</span>(<span class="string">5</span>, <span class="string">17</span>);  <span class="comment">// 显示AA</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">6</span>, <span class="string">17</span>);
+} <span class="keyword">else</span> {
+    <span class="function">Display_Nixietube</span>(<span class="string">5</span>, Humidity / <span class="string">10</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">6</span>, Humidity % <span class="string">10</span>);
+}
+                    </div>
+
+                    <h4>正确代码</h4>
+                    <div class="code-block">
+<span class="comment">// 正确的判断逻辑：直接判断湿度值</span>
+<span class="keyword">if</span> (Humidity == <span class="string">0</span>) {
+    <span class="function">Display_Nixietube</span>(<span class="string">5</span>, <span class="string">11</span>);  <span class="comment">// 显示--</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">6</span>, <span class="string">11</span>);
+} <span class="keyword">else</span> {
+    <span class="function">Display_Nixietube</span>(<span class="string">5</span>, Humidity / <span class="string">10</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">6</span>, Humidity % <span class="string">10</span>);
+}
+                    </div>
+
+                    <div class="solution">
+                        <h4>修改建议</h4>
+                        <p>1. 将判断条件从<code>Error_Acquisition_Flag == 1</code>改为<code>Humidity == 0</code></p>
+                        <p>2. 将显示值从17（AA）改为11（--）</p>
+                        <p>3. 确保湿度传感器异常时，湿度值被正确设置为0</p>
+                    </div>
+                </div>
+
+                <!-- 问题2：回显界面数据不显示 -->
+                <div class="card">
+                    <h3>问题2：回显界面数据不显示 <span class="badge badge-critical">严重</span></h3>
+
+                    <div class="problem-desc">
+                        <h4>问题描述</h4>
+                        <p>测试序号19、20中，回显界面应显示采集到的数据，但实际未显示任何数据。</p>
+                    </div>
+
+                    <div class="reason">
+                        <h4>失分原因</h4>
+                        <p>判断条件使用了<code>Triggered_Num == 0</code>，导致只有在未触发任何采集时才显示数据。正确逻辑应该是：当触发次数小于2次时，显示"--"；当触发次数≥2次时，才显示实际数据。</p>
+                    </div>
+
+                    <h4>错误代码</h4>
+                    <div class="code-block">
+<span class="comment">// 错误的判断逻辑</span>
+<span class="keyword">if</span> (Triggered_Num == <span class="string">0</span>) {
+    <span class="comment">// 显示数据</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, Temperature_Echo / <span class="string">10</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, Temperature_Echo % <span class="string">10</span>);
+} <span class="keyword">else</span> {
+    <span class="comment">// 显示--</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, <span class="string">11</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, <span class="string">11</span>);
+}
+                    </div>
+
+                    <h4>正确代码</h4>
+                    <div class="code-block">
+<span class="comment">// 正确的判断逻辑：触发次数小于2次时显示--</span>
+<span class="keyword">if</span> (Triggered_Num < <span class="string">2</span>) {
+    <span class="comment">// 显示--</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, <span class="string">11</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, <span class="string">11</span>);
+} <span class="keyword">else</span> {
+    <span class="comment">// 显示实际数据</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, Temperature_Echo / <span class="string">10</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, Temperature_Echo % <span class="string">10</span>);
+}
+                    </div>
+
+                    <div class="solution">
+                        <h4>修改建议</h4>
+                        <p>1. 将判断条件从<code>Triggered_Num == 0</code>改为<code>Triggered_Num < 2</code></p>
+                        <p>2. 反转if-else分支的逻辑：触发次数不足时显示"--"，触发次数足够时显示数据</p>
+                        <p>3. 确保<code>Triggered_Num</code>在每次采集时正确递增</p>
+                    </div>
+                </div>
+
+                <!-- 问题3：温度回显平均值计算错误 -->
+                <div class="card">
+                    <h3>问题3：温度回显平均值计算错误 <span class="badge badge-high">高</span></h3>
+
+                    <div class="problem-desc">
+                        <h4>问题描述</h4>
+                        <p>测试序号28中，回显界面应显示当前温度值，但实际显示的是平均值。</p>
+                    </div>
+
+                    <div class="reason">
+                        <h4>失分原因</h4>
+                        <p>在回显界面显示温度时，错误地使用了<code>Temperature_Average</code>（平均值）而非<code>Temperature</code>（当前值）。题目要求回显界面显示的是当前采集的温度值，而非历史平均值。</p>
+                    </div>
+
+                    <h4>错误代码</h4>
+                    <div class="code-block">
+<span class="comment">// 错误：显示平均值</span>
+<span class="keyword">if</span> (Triggered_Num < <span class="string">2</span>) {
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, <span class="string">11</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, <span class="string">11</span>);
+} <span class="keyword">else</span> {
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, Temperature_Average / <span class="string">10</span>);  <span class="comment">// 错误使用平均值</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, Temperature_Average % <span class="string">10</span>);
+}
+                    </div>
+
+                    <h4>正确代码</h4>
+                    <div class="code-block">
+<span class="comment">// 正确：显示当前值</span>
+<span class="keyword">if</span> (Triggered_Num < <span class="string">2</span>) {
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, <span class="string">11</span>);
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, <span class="string">11</span>);
+} <span class="keyword">else</span> {
+    <span class="function">Display_Nixietube</span>(<span class="string">1</span>, Temperature / <span class="string">10</span>);  <span class="comment">// 使用当前值</span>
+    <span class="function">Display_Nixietube</span>(<span class="string">2</span>, Temperature % <span class="string">10</span>);
+}
+                    </div>
+
+                    <div class="solution">
+                        <h4>修改建议</h4>
+                        <p>1. 将<code>Temperature_Average</code>替换为<code>Temperature</code></p>
+                        <p>2. 确认题目要求：回显界面显示当前值，参数界面显示平均值</p>
+                        <p>3. 检查其他界面是否也存在类似的变量混用问题</p>
+                    </div>
+                </div>
+
+                <!-- 问题4：LED控制异常 -->
+                <div class="card">
+                    <h3>问题4：LED控制异常 <span class="badge badge-high">高</span></h3>
+
+                    <div class="problem-desc">
+                        <h4>问题描述</h4>
+                        <p>测试序号8、22中，LED显示状态与当前界面不匹配，出现LED控制混乱的情况。</p>
+                    </div>
+
+                    <div class="reason">
+                        <h4>失分原因</h4>
+                        <p>界面状态管理混乱，主要问题包括：</p>
+                        <ul>
+                            <li>界面切换时未正确更新LED状态</li>
+                            <li>采集过程中界面状态被意外修改</li>
+                            <li>LED控制逻辑分散在多个函数中，缺乏统一管理</li>
+                            <li>未在界面切换时清除之前的LED状态</li>
+                        </ul>
+                    </div>
+
+                    <h4>问题代码示例</h4>
+                    <div class="code-block">
+<span class="comment">// 问题：采集时直接修改界面状态</span>
+<span class="keyword">void</span> <span class="function">Acquisition_Process</span>() {
+    Interface_Num = <span class="string">1</span>;  <span class="comment">// 直接切换到采集界面</span>
+    <span class="comment">// 采集数据...</span>
+    Interface_Num = Previous_Interface;  <span class="comment">// 恢复界面，但LED状态未恢复</span>
+}
+
+<span class="comment">// 问题：界面切换时未清除LED</span>
+<span class="keyword">void</span> <span class="function">Switch_Interface</span>() {
+    Interface_Num = New_Interface;
+    <span class="comment">// 缺少：LED_Control(0x00); // 清除所有LED</span>
+}
+                    </div>
+
+                    <h4>改进代码</h4>
+                    <div class="code-block">
+<span class="comment">// 改进：采集时保存并恢复完整状态</span>
+<span class="keyword">void</span> <span class="function">Acquisition_Process</span>() {
+    <span class="keyword">uint8_t</span> saved_interface = Interface_Num;
+    <span class="keyword">uint8_t</span> saved_led = LED_Status;
+
+    Interface_Num = <span class="string">1</span>;  <span class="comment">// 切换到采集界面</span>
+    <span class="function">LED_Control</span>(<span class="string">0x01</span>);  <span class="comment">// 设置采集界面LED</span>
+
+    <span class="comment">// 采集数据...</span>
+
+    Interface_Num = saved_interface;  <span class="comment">// 恢复界面</span>
+    <span class="function">LED_Control</span>(saved_led);  <span class="comment">// 恢复LED状态</span>
+}
+
+<span class="comment">// 改进：界面切换时统一管理LED</span>
+<span class="keyword">void</span> <span class="function">Switch_Interface</span>(<span class="keyword">uint8_t</span> new_interface) {
+    Interface_Num = new_interface;
+    <span class="function">LED_Control</span>(<span class="string">0x00</span>);  <span class="comment">// 先清除所有LED</span>
+    <span class="function">Update_Interface_LED</span>();  <span class="comment">// 根据新界面设置LED</span>
+}
+                    </div>
+
+                    <div class="solution">
+                        <h4>修改建议</h4>
+                        <p>1. 采集时保存并恢复界面状态和LED状态</p>
+                        <p>2. 界面切换时先清除所有LED，再设置新界面的LED</p>
+                        <p>3. 创建统一的LED管理函数，避免LED控制逻辑分散</p>
+                        <p>4. 使用状态变量记录当前LED状态，便于恢复</p>
+                    </div>
+                </div>
+
+                <!-- 问题5：界面切换状态管理 -->
+                <div class="card">
+                    <h3>问题5：界面切换状态管理混乱 <span class="badge badge-medium">中</span></h3>
+
+                    <div class="problem-desc">
+                        <h4>问题描述</h4>
+                        <p>采集过程中界面切换导致显示异常，采集完成后无法正确恢复到原界面状态。</p>
+                    </div>
+
+                    <div class="reason">
+                        <h4>失分原因</h4>
+                        <p>采集过程需要临时切换到采集界面，但切换过程中：</p>
+                        <ul>
+                            <li>只保存了界面编号，未保存界面的显示状态</li>
+                            <li>未保存数码管显示内容</li>
+                            <li>未保存LED状态</li>
+                            <li>恢复时只恢复了界面编号，导致显示内容错乱</li>
+                        </ul>
+                    </div>
+
+                    <h4>改进方案</h4>
+                    <div class="code-block">
+<span class="comment">// 定义状态保存结构体</span>
+<span class="keyword">typedef struct</span> {
+    <span class="keyword">uint8_t</span> interface_num;
+    <span class="keyword">uint8_t</span> led_status;
+    <span class="keyword">uint8_t</span> nixie_buffer[<span class="string">8</span>];  <span class="comment">// 保存数码管显示内容</span>
+} Interface_State;
+
+<span class="comment">// 保存当前状态</span>
+<span class="keyword">void</span> <span class="function">Save_Interface_State</span>(Interface_State* state) {
+    state->interface_num = Interface_Num;
+    state->led_status = LED_Status;
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="string">0</span>; i < <span class="string">8</span>; i++) {
+        state->nixie_buffer[i] = Nixie_Buffer[i];
+    }
+}
+
+<span class="comment">// 恢复状态</span>
+<span class="keyword">void</span> <span class="function">Restore_Interface_State</span>(Interface_State* state) {
+    Interface_Num = state->interface_num;
+    <span class="function">LED_Control</span>(state->led_status);
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="string">0</span>; i < <span class="string">8</span>; i++) {
+        Nixie_Buffer[i] = state->nixie_buffer[i];
+    }
+}
+
+<span class="comment">// 采集时使用</span>
+<span class="keyword">void</span> <span class="function">Acquisition_Process</span>() {
+    Interface_State saved_state;
+    <span class="function">Save_Interface_State</span>(&saved_state);
+
+    <span class="comment">// 切换到采集界面并采集数据</span>
+    Interface_Num = <span class="string">1</span>;
+    <span class="comment">// ... 采集逻辑 ...</span>
+
+    <span class="function">Restore_Interface_State</span>(&saved_state);
+}
+                    </div>
+
+                    <div class="solution">
+                        <h4>修改建议</h4>
+                        <p>1. 创建状态保存结构体，包含界面编号、LED状态、数码管内容</p>
+                        <p>2. 实现状态保存和恢复函数</p>
+                        <p>3. 采集前保存完整状态，采集后完整恢复</p>
+                        <p>4. 确保所有界面切换都使用统一的状态管理机制</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 修改优先级 -->
+            <div class="section">
+                <h2 class="section-title">修改优先级建议</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>优先级</th>
+                            <th>问题</th>
+                            <th>影响范围</th>
+                            <th>修改难度</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-critical">P0</span></td>
+                            <td>采集界面湿度显示错误</td>
+                            <td>影响3个测试点（17, 25, 29）</td>
+                            <td>简单（修改判断条件和显示值）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-critical">P0</span></td>
+                            <td>回显界面数据不显示</td>
+                            <td>影响2个测试点（19, 20）</td>
+                            <td>简单（修改判断条件）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-high">P1</span></td>
+                            <td>温度回显平均值错误</td>
+                            <td>影响1个测试点（28）</td>
+                            <td>简单（替换变量名）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-high">P1</span></td>
+                            <td>LED控制异常</td>
+                            <td>影响2个测试点（8, 22）</td>
+                            <td>中等（需要重构LED管理逻辑）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-medium">P2</span></td>
+                            <td>界面切换状态管理</td>
+                            <td>潜在影响多个测试点</td>
+                            <td>中等（需要实现状态保存机制）</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 总结建议 -->
+            <div class="summary">
+                <h3>总结与建议</h3>
+                <ul>
+                    <li><strong>核心问题：</strong>判断条件错误和变量混用是主要失分原因，需要仔细检查所有判断逻辑</li>
+                    <li><strong>快速修复：</strong>优先修复P0级别问题（湿度显示、回显数据），可快速挽回5个测试点</li>
+                    <li><strong>代码规范：</strong>建议统一命名规范，区分当前值和平均值（如Temperature vs Temperature_Avg）</li>
+                    <li><strong>状态管理：</strong>实现统一的界面状态管理机制，避免状态混乱</li>
+                    <li><strong>测试验证：</strong>修改后需要针对失分测试点进行回归测试，确保问题解决</li>
+                    <li><strong>预防措施：</strong>建立代码审查checklist，重点检查判断条件、变量使用、状态管理</li>
+                    <li><strong>学习要点：</strong>理解题目要求的显示逻辑，区分不同界面的显示内容（当前值 vs 平均值）</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>蓝桥杯第14届省赛失分分析报告 | 生成日期：2026-03-12</p>
+            <p>建议：认真分析每个失分点，理解错误原因，避免类似问题再次出现</p>
+        </div>
+    </div>
+</body>
+</html>

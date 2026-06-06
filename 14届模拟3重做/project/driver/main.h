@@ -1,0 +1,10 @@
+#include <STC15F2K60S2.H>
+#include "GPIO.h"
+#include "Key.h"
+#include "onewire.h"
+#include "Seg.h"
+#include "Timer.h"
+#include "uart.h"
+#include "string.h"
+#include "iic.h"
+#include "stdio.h"

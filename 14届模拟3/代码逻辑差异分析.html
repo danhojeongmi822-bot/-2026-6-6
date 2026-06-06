@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯单片机代码逻辑差异分析</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2196F3;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #FF9800;
+        }
+        .summary {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .difference {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .user-code {
+            background: #ffebee;
+            padding: 10px;
+            border-left: 4px solid #f44336;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .correct-code {
+            background: #e8f5e9;
+            padding: 10px;
+            border-left: 4px solid #4CAF50;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .fix {
+            background: #e3f2fd;
+            padding: 10px;
+            border-left: 4px solid #2196F3;
+            margin: 10px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .score-table td {
+            text-align: center;
+        }
+        .important {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        .ok {
+            color: #388E3C;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>蓝桥杯单片机省赛代码逻辑差异分析报告</h1>
+    
+    <div class="summary">
+        <h2>总体概述</h2>
+        <p><strong>考试得分：</strong>11分/85分</p>
+        <p><strong>问题类型：</strong>多知识点综合错误</p>
+        <p>用户代码与正确答案存在多处关键逻辑差异，主要集中在以下几个方面：</p>
+        <ul>
+            <li>系统启动/运行模式控制</li>
+            <li>按键矩阵扫描方式</li>
+            <li>数据处理与显示格式</li>
+            <li>串口通信协议</li>
+            <li>外围设备控制（蜂鸣器vs继电器）</li>
+        </ul>
+    </div>
+
+    <h2>一、按键处理差异</h2>
+    
+    <div class="difference">
+        <h3>1.1 按键扫描方式</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>扫描方式</td>
+                <td>简单的IO口读取</td>
+                <td>4x2矩阵键盘状态机</td>
+            </tr>
+            <tr>
+                <td>按键定义</td>
+                <td>S4=4, S5=5</td>
+                <td>S4=1(启动/关闭), S5=3(切换界面)</td>
+            </tr>
+            <tr>
+                <td>代码实现</td>
+                <td>直接判断P33/P32</td>
+                <td>行列扫描+状态机</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码 (Key.c):</strong><br>
+            if(P33==0) temp = 4;<br>
+            if(P32==0) temp = 5;
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案 (keyboard.c):</strong><br>
+            使用ScanKeyboard()函数，状态0-3进行行列扫描
+        </div>
+        
+        <div class="fix">
+            <strong>修改建议：</strong>需要重写Key.c使用矩阵键盘扫描，参考正确答案的keyboard.c实现
+        </div>
+    </div>
+
+    <h2>二、系统运行模式控制差异</h2>
+    
+    <div class="difference">
+        <h3>2.1 启动/关闭控制变量</h3>
+        <table>
+            <tr>
+                <th>功能</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>系统启动/关闭</td>
+                <td>Mode_ON变量</td>
+                <td>start变量(bit类型)</td>
+            </tr>
+            <tr>
+                <td>界面切换</td>
+                <td>Mode变量</td>
+                <td>ui变量</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            pdata Mode_ON = 0;  //系统运行标志<br>
+            pdata unsigned char Mode = 0;  //界面切换
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            bit start = 0;  //系统启动/关闭<br>
+            bit ui = 0;     //界面切换
+        </div>
+        
+        <div class="fix">
+            <strong>修改建议：</strong>将Mode_ON改为start，Mode改为ui
+        </div>
+    </div>
+
+    <div class="difference">
+        <h3>2.2 按键功能映射</h3>
+        <table>
+            <tr>
+                <th>按键</th>
+                <th>用户代码功能</th>
+                <th>正确答案功能</th>
+            </tr>
+            <tr>
+                <td>S4</td>
+                <td>Mode = !Mode (界面切换)</td>
+                <td>start = ~start (启动/关闭系统)</td>
+            </tr>
+            <tr>
+                <td>S5</td>
+                <td>Mode_ON = !Mode_ON (系统开关)</td>
+                <td>ui = ~ui (界面切换，仅在start=1时有效)</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码 (Key_Proc):</strong><br>
+            if(Key_Dome==5) Mode = !Mode;<br>
+            if(Key_Dome==4) Mode_ON = !Mode_ON;
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案 (taskKey):</strong><br>
+            case 1: start = ~start; ... break;  //S4启动/关闭<br>
+            case 3: if(start==1) ui = ~ui; ... break;  //S5切换界面
+        </div>
+        
+        <div class="fix">
+            <strong>修改建议：</strong>按键功能完全错误，需要交换功能定义
+        </div>
+    </div>
+
+    <h2>三、温度数据处理差异</h2>
+    
+    <div class="difference">
+        <h3>3.1 温度读取与存储</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>数据类型</td>
+                <td>float T</td>
+                <td>unsigned int temp (存储temp*10)</td>
+            </tr>
+            <tr>
+                <td>返回方式</td>
+                <td>DS18B20_Read()返回float</td>
+                <td>getTemperature()返回float，但存储时乘10</td>
+            </tr>
+            <tr>
+                <td>异常判断</td>
+                <td>T < 20.0 || T > 26.0</td>
+                <td>temp < 200 || temp > 260</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            pdata float T;<br>
+            T = DS18B20_Read();<br>
+            if(T<20.0||T>26.0) ucled[5] = 1;
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            temp = (unsigned int)(getTemperature() * 10);<br>
+            if((temp < 200)||(temp > 260)) led &= ~(1<<5);
+        </div>
+    </div>
+
+    <h2>四、ADC/溶氧数据处理差异</h2>
+    
+    <div class="difference">
+        <h3>4.1 ADC通道与计算</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>ADC通道</td>
+                <td>0x43</td>
+                <td>通道3 (参数3)</td>
+            </tr>
+            <tr>
+                <td>计算公式</td>
+                <td>Admppr = 2 * (Adrc * 5 / 255)</td>
+                <td>ppm = 2 * ADC * 500 / 255</td>
+            </tr>
+            <tr>
+                <td>单位转换</td>
+                <td>直接使用float</td>
+                <td>先计算mV，再算ppm</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            Adrc = ADC_Read(0x43);<br>
+            Adrc_Pcr = (float)Adrc*5/255;<br>
+            Admppr = 2*Adrc_Pcr;
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            ADC = (unsigned int)(GetADC(3) * 500.0 / 255);<br>
+            ppm = 2 * ADC;
+        </div>
+        
+        <div class="fix">
+            <strong>说明：</strong>用户代码的ADC_Read参数0x43实际是0x40|3，等效于通道3，但计算方式有细微差异
+        </div>
+    </div>
+
+    <div class="difference">
+        <h3>4.2 溶氧异常判断</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>判断阈值</td>
+                <td>Admppr < 3.00</td>
+                <td>ppm < 300 (即3.00ppm)</td>
+            </tr>
+            <tr>
+                <td>触发动作</td>
+                <td>调用realy(1)控制继电器</td>
+                <td>buz = 0x10 蜂鸣器响</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            if(Admppr<3.00) realy(1);  //控制继电器<br>
+            else realy(0);
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            if(ppm < 300) buz = 0x10;  //蜂鸣器<br>
+            else buz = 0;
+        </div>
+        
+        <div class="fix">
+            <strong>重要错误：</strong>用户使用继电器，答案使用蜂鸣器！这是完全不同的外设
+        </div>
+    </div>
+
+    <h2>五、串口通信差异</h2>
+    
+    <div class="difference">
+        <h3>5.1 接收数据处理</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>Open命令</td>
+                <td>strcmp(Uart_Buf,"Open")==0</td>
+                <td>检查"Open\r\n"(带回车换行)</td>
+            </tr>
+            <tr>
+                <td>查询命令</td>
+                <td>strcmp(Uart_Buf,"1")=="2"</td>
+                <td>mid_buf[0]=='1'/'2'</td>
+            </tr>
+            <tr>
+                <td>接收缓冲</td>
+                <td>直接存储字符</td>
+                <td>记录rxcnt计数</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            if(strcmp(Uart_Buf,"Open")==0) f3000ms_ON = 1;
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            if((mid_buf[0]=='O')&&(mid_buf[1]=='p')&&(mid_buf[2]=='e')&&<br>
+               (mid_buf[3]=='n')&&(mid_buf[4]=='\r')&&(mid_buf[5]=='\n'))<br>
+            { cntr_3s = 3000; }
+        </div>
+    </div>
+
+    <div class="difference">
+        <h3>5.2 发送数据格式</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>温度查询</td>
+                <td>C:%bu.%bu</td>
+                <td>C:%4.1f</td>
+            </tr>
+            <tr>
+                <td>溶氧查询</td>
+                <td>D:%bu.%bu%buppm</td>
+                <td>D:%4.2fppm</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            printf("C:%bu.%bu",(unsigned char)T,(unsigned char)(T*10)%10);
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            sprintf(send_buf, "C:%4.1f",temp/10.);<br>
+            uartSendString(send_buf);
+        </div>
+        
+        <div class="fix">
+            <strong>修改建议：</strong>使用sprintf格式化输出
+        </div>
+    </div>
+
+    <h2>六、LED显示控制差异</h2>
+    
+    <div class="difference">
+        <table>
+            <tr>
+                <th>LED</th>
+                <th>用户代码逻辑</th>
+                <th>正确答案逻辑</th>
+            </tr>
+            <tr>
+                <td>L1</td>
+                <td>Mode_ON ? 1 : 0</td>
+                <td>start ? 亮 : 灭</td>
+            </tr>
+            <tr>
+                <td>L2</td>
+                <td>Mode==0 ? 1 : 0</td>
+                <td>ui==0 ? 亮 : 灭</td>
+            </tr>
+            <tr>
+                <td>L3</td>
+                <td>Mode==1 ? 1 : 0</td>
+                <td>ui==1 ? 亮 : 灭</td>
+            </tr>
+            <tr>
+                <td>L6</td>
+                <td>T<20||T>26 ? 1 : 0</td>
+                <td>temp<200||temp>260 ? 亮 : 灭</td>
+            </tr>
+            <tr>
+                <td>L8</td>
+                <td>f3000ms_ON ? 1 : 0</td>
+                <td>cntr_3s>0 ? 亮 : 灭</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码 (Led_Proc):</strong><br>
+            if(Mode_ON) ucled[0] = 1;  //L1<br>
+            if(Mode) { ucled[1]=1; ucled[2]=0; } else { ... }  //L2,L3
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案 (taskControl):</strong><br>
+            if(start==1) led &= ~1;  //L1亮<br>
+            if(ui==0) { led &= ~2; led |= 4; }  //L2亮L3灭
+        </div>
+    </div>
+
+    <h2>七、蜂鸣器vs继电器控制</h2>
+    
+    <div class="difference">
+        <h3 class="important">这是最关键的错误！</h3>
+        <table>
+            <tr>
+                <th>功能</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>外围设备</td>
+                <td class="important">realy()继电器</td>
+                <td class="ok">BUZ()蜂鸣器</td>
+            </tr>
+            <tr>
+                <td>控制逻辑</td>
+                <td>ppm<3时继电器吸合</td>
+                <td>ppm<300时蜂鸣器响</td>
+            </tr>
+            <tr>
+                <td>调用方式</td>
+                <td>realy(bit enaly)</td>
+                <td>BUZ(unsigned char X)</td>
+            </tr>
+        </table>
+        
+        <div class="fix">
+            <strong>修改建议：</strong>
+            1. 删除realy()函数调用<br>
+            2. 添加BUZ()函数控制蜂鸣器<br>
+            3. 参考main.h中的BUZ(X)宏定义
+        </div>
+    </div>
+
+    <h2>八、数码管显示差异</h2>
+    
+    <div class="difference">
+        <h3>8.1 小数点处理</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>小数点控制</td>
+                <td>使用特殊字符','标记</td>
+                <td>使用dot变量统一控制</td>
+            </tr>
+            <tr>
+                <td>温度显示</td>
+                <td>Seg_Buf[6] = T%10+','</td>
+                <td>dot=6, 直接显示数字</td>
+            </tr>
+            <tr>
+                <td>溶氧显示</td>
+                <td>Seg_Buf[5] = Admppr+','</td>
+                <td>dot=5, 直接显示数字</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码 (Seg_Proc):</strong><br>
+            Seg_Buf[6] = (unsigned char)T%10+',';  //错误方式<br>
+            if(Seg_Buf[Seg_pro]>20) Seg_Loop(...,Seg_Buf[Seg_pro]-',',1);
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案 (taskDisplay):</strong><br>
+            seg->dot = 6;  //小数点在第6位<br>
+            seg->buf[5] = temp/100;<br>
+            seg->buf[6] = temp%100/10;  //直接存数字
+        </div>
+    </div>
+
+    <h2>九、定时器配置差异</h2>
+    
+    <div class="difference">
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>定时器选择</td>
+                <td>定时器0</td>
+                <td>定时器2</td>
+            </tr>
+            <tr>
+                <td>时钟模式</td>
+                <td>12T模式 (AUXR &= 0x7F)</td>
+                <td>1T模式 (AUXR |= 0x04)</td>
+            </tr>
+            <tr>
+                <td>初值计算</td>
+                <td>TL0=0x18, TH0=0xFC</td>
+                <td>T2L=0x20, T2H=0xD1</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码 (Timer0_Init):</strong><br>
+            AUXR &= 0x7F;  //12T模式<br>
+            TL0 = 0x18; TH0 = 0xFC;
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案 (initTimer2):</strong><br>
+            AUXR |= 0x04;  //1T模式<br>
+            T2L = 0x20; T2H = 0xD1;
+        </div>
+    </div>
+
+    <h2>十、任务调度差异</h2>
+    
+    <div class="difference">
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>调度方式</td>
+                <td>时间片调度器</td>
+                <td>主循环顺序执行+计数器</td>
+            </tr>
+            <tr>
+                <td>实现方式</td>
+                <td>task_number[]数组+时间戳</td>
+                <td>cntr_xxx计数器+if判断</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            task_number[] = { {Led_Proc,1,0}, {Key_Proc,20,0}, ... }<br>
+            if(tack_now >= task_number[i].rate + task_number[i].last) ...
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            while(1) { taskCollect(); taskDisplay(); taskKey(); ... }<br>
+            if(cntr_led < 100) return; cntr_led = 0; //100ms执行一次
+        </div>
+    </div>
+
+    <h2>十一、3秒定时器逻辑差异</h2>
+    
+    <div class="difference">
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>正确答案</th>
+            </tr>
+            <tr>
+                <td>实现方式</td>
+                <td>f3000ms_ON标志 + f3000ms计数器</td>
+                <td>cntr_3s倒计时</td>
+            </tr>
+            <tr>
+                <td>超时处理</td>
+                <td>f3000ms>=3000时触发</td>
+                <td>cntr_3s==0时发送Over</td>
+            </tr>
+        </table>
+        
+        <div class="user-code">
+            <strong>用户代码:</strong><br>
+            if(f3000ms_ON) { f3000ms++; }<br>
+            if(f3000ms>=3000) { f3000ms=0; f3000ms_ON=0; printf("Over!"); }
+        </div>
+        
+        <div class="correct-code">
+            <strong>正确答案:</strong><br>
+            if(cntr_3s > 0) --cntr_3s;  //每ms减1<br>
+            if(cntr_3s == 0 && uart_flag == 1) { uart_flag = 0; uartSendString("Over!"); }
+        </div>
+    </div>
+
+    <h2>总结与修改优先级</h2>
+    
+    <div class="difference">
+        <h3>需要修改的关键问题（按重要性排序）：</h3>
+        <ol>
+            <li><strong class="important">蜂鸣器vs继电器</strong> - 使用BUZ()替代realy()</li>
+            <li><strong class="important">按键功能错误</strong> - S4启动/关闭，S5切换界面</li>
+            <li><strong class="important">串口协议</strong> - 正确处理\r\n</li>
+            <li><strong>LED显示逻辑</strong> - 按正确答案重新实现</li>
+            <li><strong>数码管小数点</strong> - 使用dot变量</li>
+            <li><strong>数据存储格式</strong> - temp*10存储</li>
+            <li><strong>串口输出格式</strong> - 使用sprintf</li>
+        </ol>
+    </div>
+
+    <div class="summary">
+        <h2>得分点分析</h2>
+        <table class="score-table">
+            <tr>
+                <th>功能模块</th>
+                <th>用户得分</th>
+                <th>可能原因</th>
+            </tr>
+            <tr>
+                <td>基础运行</td>
+                <td class="ok">部分得分</td>
+                <td>定时器中断正常工作</td>
+            </tr>
+            <tr>
+                <td>温度读取</td>
+                <td class="ok">部分得分</td>
+                <td>DS18B20驱动正确</td>
+            </tr>
+            <tr>
+                <td>ADC读取</td>
+                <td class="ok">部分得分</td>
+                <td>I2C通信正确</td>
+            </tr>
+            <tr>
+                <td>按键处理</td>
+                <td class="important">0分</td>
+                <td>按键功能完全错误</td>
+            </tr>
+            <tr>
+                <td>显示界面</td>
+                <td class="important">0分</td>
+                <td>小数点处理错误</td>
+            </tr>
+            <tr>
+                <td>串口通信</td>
+                <td class="important">0分</td>
+                <td>协议处理错误</td>
+            </tr>
+            <tr>
+                <td>LED/蜂鸣器</td>
+                <td class="important">0分</td>
+                <td>继电器vs蜂鸣器错误</td>
+            </tr>
+        </table>
+    </div>
+
+    <footer style="text-align: center; margin-top: 30px; color: #666;">
+        <p>分析报告生成时间: 2026年2月23日</p>
+        <p>基于正确答案与用户代码对比分析</p>
+    </footer>
+</body>
+</html>

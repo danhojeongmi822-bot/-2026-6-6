@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>蓝桥杯省赛代码对比分析报告</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        h1 { color: #1a73e8; border-bottom: 2px solid #1a73e8; padding-bottom: 10px; }
+        h2 { color: #d93025; margin-top: 30px; }
+        .section { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .code { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: "Consolas", monospace; font-size: 14px; }
+        .highlight { background: #fff3cd; padding: 2px 5px; border-radius: 3px; }
+        .diff-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .diff-table th, .diff-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .diff-table th { background: #4a90d9; color: white; }
+        .diff-table tr:nth-child(even) { background: #f9f9f9; }
+        .warning { background: #ffebee; border-left: 4px solid #f44336; padding: 15px; margin: 15px 0; }
+        .success { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 15px 0; }
+        .led-explanation { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <h1>📊 第十五届蓝桥杯省赛（第二次）代码对比分析报告</h1>
+    
+    <div class="section">
+        <h2>📋 题目概述</h2>
+        <ul>
+            <li><strong>功能要求：</strong>温度检测、DAC输出、LED指示、数码管显示、按键控制</li>
+            <li><strong>LED指示：</strong>L1(自动模式)、L2(升温)、L3(降温)、L4(报警)、L8(继电器状态)</li>
+            <li><strong>温度报警：</strong>温度突变超过1℃时，LED4闪烁3秒</li>
+            <li><strong>继电器控制：</strong>按键控制继电器开关，需解锁/锁定</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>🔴 核心问题：LED实现</h2>
+        <div class="warning">
+            <strong>你的LED没有得分的原因：</strong>LED控制逻辑有问题
+        </div>
+        
+        <h3>满分代码LED写法（标准模板）</h3>
+        <div class="led-explanation">
+            <h4>1. led.c 驱动函数（满分代码）</h4>
+            <div class="code">
+// 使用 idata 确保变量在内部RAM高速区
+idata unsigned char temp_1 = 0x00;
+idata unsigned char temp_old_1 = 0xff;
+
+void Led_Disp(unsigned char *ucLed)
+{
+    // 核心：将8个LED状态合并成一个字节
+    temp_1 = 0x00;
+    temp_1 = (ucLed[0] << 0) | (ucLed[1] << 1) | (ucLed[2] << 2) | (ucLed[3] << 3) |
+             (ucLed[4] << 4) | (ucLed[5] << 5) | (ucLed[6] << 6) | (ucLed[7] << 7);
+    
+    // 只有变化时才更新（防抖）
+    if (temp_1 != temp_old_1)
+    {
+        P0 = ~temp_1;           // 取反：1亮0灭
+        P2 = (P2 & 0x1f) | 0x80; // 选中P2高位使能LED
+        P2 &= 0x1f;              // 关闭使能
+        temp_old_1 = temp_1;
+    }
+}
+
+// 继电器控制
+void Relay(bit enable)
+{
+    if (enable)
+        temp_0 |= 0x10;    // bit4 控制继电器
+    else
+        temp_0 &= ~(0x10);
+    // 类似LED的更新逻辑
+    if (temp_0 != temp_old_0)
+    {
+        P0 = temp_0;
+        P2 = P2 & 0x1f | 0xa0;  // 0xa0 = 1010 0000 选中继电器区域
+        P2 &= 0x1f;
+        temp_old_0 = temp_0;
+    }
+}
+            </div>
+        </div>
+
+        <h3>你的代码问题</h3>
+        <div class="code">
+// 你的 GPIO.c 中的 Led_Loop
+void Led_Loop(unsigned char *ucled)
+{
+    Led_Temp =  ucled[0]<<0 | ucled[1]<<1 | ucled[2]<<2 |
+                ucled[3]<<3 | ucled[4]<<4 | ucled[5]<<5 |
+                ucled[6]<<6 | ucled[7]<<7;
+    
+    if(Led_Temp != Led_Temp_Old)
+    {
+        P0 = ~Led_Temp;
+        P2 = P2&0x1f|0x80;
+        P2&=0x1f;
+        Led_Temp_Old = Led_Temp;
+    }
+}
+        </div>
+        
+        <p><strong>表面看逻辑相同，但关键问题可能在于：</strong></p>
+        <ul>
+            <li>变量存储类型：满分代码用 <code>idata</code>，你可能没用</li>
+            <li><strong>最重要：你没有在main函数中初始化LED！</strong></li>
+            <li>满分代码在 main.c 调用了 <code>System_Init()</code> 其中包含LED初始化</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>📝 关键差异对比表</h2>
+        <table class="diff-table">
+            <tr>
+                <th>功能模块</th>
+                <th>满分代码 (米醋工作室)</th>
+                <th>你的代码 (project)</th>
+                <th>问题/建议</th>
+            </tr>
+            <tr>
+                <td><strong>LED驱动</strong></td>
+                <td>Led_Disp(ucLed) + idata变量</td>
+                <td>Led_Loop(ucled)</td>
+                <td class="highlight">需统一命名，按满分模板改</td>
+            </tr>
+            <tr>
+                <td><strong>继电器</strong></td>
+                <td>Relay(bit enable) 函数</td>
+                <td>Relay(bit on) 类似</td>
+                <td>参数名不同，逻辑正确</td>
+            </tr>
+            <tr>
+                <td><strong>LED状态赋值</strong></td>
+                <td>
+                    ucLed[0] = (Dac_Work_Mode==0);<br>
+                    ucLed[1] = Temperature_Up_Flag;<br>
+                    ucLed[2] = Temperature_Down_Flag;<br>
+                    ucLed[3] = Led_Light_Wring;<br>
+                    ucLed[7] = (Relay_Lock==0);
+                </td>
+                <td>
+                    // 在GPIO_Proc中<br>
+                    if(!DAC_Over) ucled[0]=1;<br>
+                    if(!Relay_on) ucled[7]=1;<br>
+                    if(Ock) ... ucled[3] = 1;
+                </td>
+                <td class="highlight">逻辑基本正确，注意变量命名</td>
+            </tr>
+            <tr>
+                <td><strong>温度上升2秒检测</strong></td>
+                <td>Temperature_Up_Flag + Time_2s_Up</td>
+                <td>f2000ms_L_t + f2000ms_L</td>
+                <td>需要实现"升温持续2秒才亮灯"</td>
+            </tr>
+            <tr>
+                <td><strong>温度下降2秒检测</strong></td>
+                <td>Temperature_Down_Flag + Time_2s_Down</td>
+                <td>f2000ms_R_t + f2000ms_R</td>
+                <td>需要实现"降温持续2秒才亮灯"</td>
+            </tr>
+            <tr>
+                <td><strong>报警触发条件</strong></td>
+                <td>温度变化>1度时连续2次触发</td>
+                <td>代码有Ock_long, Ock_low计数</td>
+                <td>逻辑类似</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>🎯 你的LED修复指南</h2>
+        
+        <h3>第一步：使用满分代码的led.c/led.h</h3>
+        <p>直接复制米醋工作室的 led.c 和 led.h 到你的project目录</p>
+        
+        <h3>第二步：修改main.c中的LED控制逻辑</h3>
+        <div class="code">
+// 在你的main.c中，将 GPIO_Proc() 改为 Led_Proc()
+// 满分代码写法：
+void Led_Proc()
+{
+    // L1: DAC工作模式 0=温度自动,1=手动
+    ucLed[0] = (DAC_Over == 0);  // 你的是 DAC_Over
+    
+    // L2: 温度上升持续2秒
+    if(T_new - T_Old > 0)
+        f2000ms_L_t = 1;
+    if(f2000ms_L_t)
+        ucLed[1] = 1;
+    else
+        ucLed[1] = 0;
+    
+    // L3: 温度下降持续2秒  
+    if(T_new - T_Old < 0)
+        f2000ms_R_t = 1;
+    if(f2000ms_R_t)
+        ucLed[2] = 1;
+    else
+        ucLed[2] = 0;
+    
+    // L4: 温度突变报警（闪烁）
+    if(Ock)
+    {
+        f3000ms_t = 1;
+    }
+    if(f3000ms_t)
+    {
+        if(f200ms_t)
+            ucLed[3] = 1;
+        else
+            ucLed[3] = 0;
+    }
+    else
+        ucLed[3] = 0;
+    
+    // L8: 继电器状态 0=解锁,1=锁定
+    if(Relay_on == 0)  // 你的是 Relay_on
+        ucLed[7] = 1;
+    else
+        ucLed[7] = 0;
+    
+    // 调用LED显示函数
+    Led_Disp(ucLed);
+    
+    // 控制继电器
+    Relay(Relay_on ? 1 : 0);  // 或直接调用你的Relay函数
+}
+        </div>
+        
+        <h3>第三步：确保初始化</h3>
+        <div class="code">
+void main()
+{
+    Init();              // 你的初始化
+    Tick_Init();
+    Timer1Init();
+    // 确保数码管初始关闭
+    Seg_Loop(0, 10, 0); // 关闭数码管
+    Led_Disp(ucled);    // 初始化LED
+    while(1)
+    {
+        Tick_Run();
+    }
+}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📌 其他扣分点</h2>
+        <ul>
+            <li><strong>DAC输出公式：</strong>满分代码是 <code>(T_new/10.0f + 1) * 51</code></li>
+            <li><strong>数码管显示：</strong>注意显示顺序和消隐</li>
+            <li><strong>按键消抖：</strong>满分代码有Key_Down/Key_Up处理</li>
+            <li><strong>变量类型：</strong>多用 idata/pdata 提高访问速度</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>✅ 总结</h2>
+        <div class="success">
+            <strong>主要丢分原因：LED显示驱动没有正常工作</strong>
+            <ol>
+                <li>建议直接使用满分代码的 led.c 和 led.h 文件</li>
+                <li>保持与你代码的接口一致（函数名、参数）</li>
+                <li>确保在定时器或循环中定期调用 Led_Disp()</li>
+                <li>检查变量是否正确初始化</li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>

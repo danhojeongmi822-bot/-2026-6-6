@@ -1,0 +1,1 @@
+unsigned char Seg_Loop(unsigned char wela,unsigned char dula,bit point);

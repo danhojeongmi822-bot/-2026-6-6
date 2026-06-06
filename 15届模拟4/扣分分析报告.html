@@ -1,0 +1,177 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15届模拟4 工程差异与扣分点分析</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --line: #d9e2ec;
+      --high: #c81e1e;
+      --mid: #b26a00;
+      --low: #0f766e;
+      --accent: #0b5cab;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: linear-gradient(135deg, #eef2f7 0%, #f8fafc 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 10px; font-size: 18px; color: var(--accent); }
+    p, li { line-height: 1.6; }
+    .muted { color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f8fafc; }
+    .sev-high { color: var(--high); font-weight: 700; }
+    .sev-mid { color: var(--mid); font-weight: 700; }
+    .sev-low { color: var(--low); font-weight: 700; }
+    code {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+    }
+    .paths { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>15届模拟4 工程差异与扣分点分析</h1>
+      <p class="muted">比对对象：参考工程 <code>4T15届模拟4_左岚82.5\4T15届模拟4</code> 与你的工程 <code>drover + uart</code>（由 <code>drover/project.uvproj</code> 的文件路径确认）。</p>
+      <p class="muted">说明：以下为基于代码差异的判分推断，不是官方评测日志。</p>
+    </div>
+
+    <div class="card">
+      <h2>结论概览</h2>
+      <ul>
+        <li>你的主要丢分集中在 <b>频率采集链路</b>、<b>DAC 映射计算</b>、<b>温度界面小数点显示</b> 三块，这三项会连带影响多个功能分。</li>
+        <li>其次是 <b>阈值参数边界</b> 与 <b>告警判定边界</b>，会在边界测试点丢分。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>高概率扣分点（按严重度）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>严重度</th>
+            <th>扣分点</th>
+            <th>参考实现</th>
+            <th>你的实现</th>
+            <th>影响</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sev-high">严重</td>
+            <td>Timer0 没开外部计数模式</td>
+            <td><code>TMOD |= 0x05</code>（外部计数）<br><span class="paths">参考：User/main.c:132</span></td>
+            <td><code>TMOD |= 0x01</code>（定时器模式）<br><span class="paths">你的：uart/Ti mer.c:6</span></td>
+            <td>频率值来源错误，信号界面与 DAC 输出都会被带偏。</td>
+          </tr>
+          <tr>
+            <td class="sev-high">严重</td>
+            <td>频率高低字节拼接顺序反了</td>
+            <td><code>freq = TH0 &lt;&lt; 8 | TL0</code><br><span class="paths">参考：User/main.c:155</span></td>
+            <td><code>Figh = TL0 &lt;&lt; 8 | TH0</code><br><span class="paths">你的：drover/main.c:215</span></td>
+            <td>频率显示数值错误，线性映射 DAC 进一步错误。</td>
+          </tr>
+          <tr>
+            <td class="sev-high">严重</td>
+            <td>1 秒采样后未清零计数器</td>
+            <td><code>TH0 = TL0 = 0</code><br><span class="paths">参考：User/main.c:162</span></td>
+            <td>无对应清零逻辑<br><span class="paths">你的：drover/main.c:211-216</span></td>
+            <td>采样值累积，导致“每秒频率”判定失真。</td>
+          </tr>
+          <tr>
+            <td class="sev-high">严重</td>
+            <td>DAC 公式使用整型运算，0.5/线性系数被截断</td>
+            <td><code>((freq-200)/450.0 + 0.5) * 51</code><br><span class="paths">参考：User/main.c:157-161</span></td>
+            <td><code>1/450*(Figh-200)+0.5</code>、<code>unsigned char</code> 承载<br><span class="paths">你的：drover/main.c:42-49</span></td>
+            <td>DAC 输出几乎只有极少离散值，模拟量功能分大幅丢失。</td>
+          </tr>
+          <tr>
+            <td class="sev-high">严重</td>
+            <td>小数点控制位逻辑写反</td>
+            <td><code>if(point) P0 &amp;= 0x7f;</code><br><span class="paths">参考：Driver/Seg.c:22</span></td>
+            <td><code>if(point) P0 |= 0x7f;</code><br><span class="paths">你的：uart/Seg.c:18-19</span></td>
+            <td>温度界面带小数点位可能被熄灭/显示异常。</td>
+          </tr>
+          <tr>
+            <td class="sev-mid">中等</td>
+            <td>阈值参数未做 20~35 环形边界</td>
+            <td><code>(T_para==35)?20:T_para+1</code> / <code>(T_para==20)?35:T_para-1</code><br><span class="paths">参考：User/main.c:53-55</span></td>
+            <td>直接 <code>T_Flog++</code> / <code>T_Flog--</code><br><span class="paths">你的：drover/main.c:107,111</span></td>
+            <td>边界测试时参数越界，参数界面和联动控制扣分。</td>
+          </tr>
+          <tr>
+            <td class="sev-mid">中等</td>
+            <td>告警边界与参考不一致</td>
+            <td><code>T &gt; 阈值</code><br><span class="paths">参考：User/main.c:34（Wring_flag）</span></td>
+            <td><code>T &gt;= T_Flog</code><br><span class="paths">你的：drover/main.c:122</span></td>
+            <td>在“刚好等于阈值”测试点可能与标准答案不一致。</td>
+          </tr>
+          <tr>
+            <td class="sev-low">较低</td>
+            <td>频率界面前导零处理较弱</td>
+            <td>参考工程对前导零做空白化处理<br><span class="paths">参考：User/main.c:77-84</span></td>
+            <td>固定从万位开始显示，可能出现多余 0<br><span class="paths">你的：drover/main.c:63-67</span></td>
+            <td>显示格式类细节扣分。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>工程对应关系（用于复核）</h2>
+      <ul>
+        <li><code>drover/project.uvproj</code> 已把 <code>..\uart\*.c</code> 作为驱动源码组载入。</li>
+        <li>因此本次比对以 <code>drover/main.c + uart/*.c</code> 对照参考工程 <code>Driver/*.c + User/main.c</code>。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>优先修复顺序</h2>
+      <ol>
+        <li>先修 Timer0 计数模式 + 频率拼接顺序 + 每秒清零（这会同时修复频率显示和 DAC 依据）。</li>
+        <li>再修 DAC 计算中的浮点/整型混算问题。</li>
+        <li>修数码管小数点位逻辑（<code>|=</code> 改为 <code>&amp;=</code>）。</li>
+        <li>补参数边界环形限制与阈值边界判定一致性。</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

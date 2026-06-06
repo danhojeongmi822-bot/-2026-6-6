@@ -1,0 +1,8 @@
+#include <STC15F2K60S2.H>
+
+
+
+
+void Timer1_Isr(void) interrupt 3
+{
+}

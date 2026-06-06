@@ -1,0 +1,1 @@
+void DAC_wear(unsigned char addr);

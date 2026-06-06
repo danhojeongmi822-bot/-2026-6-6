@@ -1,0 +1,1 @@
+void Timer1Init(void);

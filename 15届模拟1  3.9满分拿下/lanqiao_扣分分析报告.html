@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15届模拟1 扣分分析报告</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #fffdf9;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d6d0c4;
+      --ok: #2f855a;
+      --warn: #b7791f;
+      --bad: #c53030;
+      --accent: #8b5e34;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: linear-gradient(180deg, #f3efe6 0%, #fbfaf7 100%);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+    h1, h2, h3 { margin: 0 0 12px; }
+    h1 { font-size: 30px; }
+    h2 {
+      font-size: 20px;
+      margin-top: 26px;
+      padding-left: 10px;
+      border-left: 4px solid var(--accent);
+    }
+    h3 { font-size: 17px; margin-top: 18px; }
+    .lead {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 16px;
+      box-shadow: 0 8px 24px rgba(80, 60, 20, 0.06);
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .bad { background: #fde8e8; color: var(--bad); }
+    .warn { background: #fff4db; color: var(--warn); }
+    .ok { background: #e6ffef; color: var(--ok); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #f3ede2;
+      font-weight: 700;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f4f1eb;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    ul {
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+    li { margin: 6px 0; }
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f4f1eb;
+      border: 1px solid #e3dbcd;
+      border-radius: 10px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .summary .item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>15届模拟1 扣分分析报告</h1>
+    <p class="lead">
+      对比对象：
+      满分代码 <code>4T15届模拟1_左岚85 (1)\4T15届模拟1_左岚85</code>，
+      你的代码 <code>user\mian.c</code> + <code>drover\*.c</code>，
+      同时参考了题目图片 <code>15模拟1.jpg</code> 和你提供的扣分截图 <code>我的错误\*.png</code>。
+    </p>
+
+    <div class="card">
+      <span class="tag ok">已确认</span>
+      这题实际用到的是 <b>按键 + 数码管 + LED + DS1302 + EEPROM(I2C)</b>。<br />
+      你的源码里没有实际使用串口通信，也没有频率测量计数模式，所以本次报告没有把 UART / P3.4 复用冲突当作扣分点。
+    </div>
+
+    <h2>结论先看</h2>
+    <div class="summary">
+      <div class="item">
+        <span class="tag bad">主扣分点 1</span>
+        <div><b>调度器判断方向写反</b></div>
+        <div class="muted">导致任务不是按固定周期执行，按键会漏扫，输入数字偶发丢失。</div>
+      </div>
+      <div class="item">
+        <span class="tag bad">主扣分点 2</span>
+        <div><b>BCD 转十进制公式写错</b></div>
+        <div class="muted">把 <code>%16</code> 写成了 <code>%10</code>，所以 EEPROM 中保存的时、分字节错误。</div>
+      </div>
+      <div class="item">
+        <span class="tag warn">驱动错误</span>
+        <div><b>EEPROM_Read 的 ACK 逻辑错误</b></div>
+        <div class="muted">读取中间字节时同时发了 ACK 和 NACK，属于标准 I2C 时序错误。</div>
+      </div>
+      <div class="item">
+        <span class="tag warn">规范隐患</span>
+        <div><b>未从 EEPROM 读旧值参与比较</b></div>
+        <div class="muted">首次记录时 LED 比较阈值可能和题意不一致。</div>
+      </div>
+    </div>
+
+    <h2>扣分截图与根因对应</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>截图现象</th>
+            <th>正确结果</th>
+            <th>你的结果</th>
+            <th>根因</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>第7/9/10/19项：输入过程中数字丢失</td>
+            <td><code>C 12</code>、<code>C 123</code>、<code>C 1235</code>、<code>C 4652</code></td>
+            <td><code>C 1</code>、<code>C 13</code>、<code>C 135</code>、<code>C 465</code></td>
+            <td>
+              <b>主程序调度器错误</b>。<br />
+              你的 <code>user\mian.c</code> 第218行写成了
+              <code>if(tick_num[i].lock + tick_num[i].tcip &gt;= Noe_time)</code>，
+              正确逻辑应该是“当前时间已经到达周期”才执行。你这里方向反了，任务只在某些时间窗密集执行，其余时间几乎不执行，所以测试时会漏掉按键采样。
+            </td>
+          </tr>
+          <tr>
+            <td>第22项：EEPROM地址1 错</td>
+            <td><code>23</code></td>
+            <td><code>25</code></td>
+            <td>
+              <b>BCD 转换公式写错</b>。<br />
+              <code>0x23</code> 应该转成 <code>2*10 + 3 = 23</code>，你却写成了
+              <code>0x23 / 16 * 10 + 0x23 % 10 = 25</code>。
+            </td>
+          </tr>
+          <tr>
+            <td>第24项：EEPROM地址3 错</td>
+            <td><code>2c</code></td>
+            <td><code>34</code></td>
+            <td>
+              不是 EEPROM 写函数本身先算错，而是前面输入少采了一个数字，
+              原本应保存 <code>4652 = 0x122C</code>，
+              实际保存成了 <code>4660 = 0x1234</code>，
+              所以地址2还能对，地址3变成了 <code>34</code>。
+            </td>
+          </tr>
+          <tr>
+            <td>第28/29项：EEPROM地址0/1 错</td>
+            <td><code>16</code>、<code>47</code></td>
+            <td><code>12</code>、<code>41</code></td>
+            <td>
+              还是同一个 <b>BCD 转换错误</b>。<br />
+              例如 <code>0x16</code> 被你算成 <code>1*10 + (0x16 % 10)=12</code>，
+              <code>0x47</code> 被你算成 <code>41</code>。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>与满分代码逐项对比</h2>
+
+    <div class="card">
+      <h3>1. 主程序调度器是这次最影响分数的错误</h3>
+      <p>
+        满分代码没有自写调度器，而是用 <code>Key_Slow_Down</code>、<code>Seg_Slow_Down</code> 在定时器中断里做稳定减速；
+        你的代码改成了任务表调度，但判断条件写反了。
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>位置</th>
+            <th>代码</th>
+            <th>问题</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>user\mian.c:218</code></td>
+            <td><code>if(tick_num[i].lock + tick_num[i].tcip &gt;= Noe_time)</code></td>
+            <td>应该是“到时才执行”，你这里变成了“没到时反而执行”。</td>
+          </tr>
+          <tr>
+            <td><code>user\mian.c:209</code></td>
+            <td><code>unsigned char Noe_time;</code></td>
+            <td>当前时间被截成 8 位，<code>uktime</code> 超过 255ms 后还会回卷，进一步放大调度错误。</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="mono">建议改法：
+unsigned long int now_time;
+...
+now_time = uktime;
+if(now_time - tick_num[i].tcip >= tick_num[i].lock)
+{
+    tick_num[i].tick_Proc();
+    tick_num[i].tcip = now_time;
+}</div>
+    </div>
+
+    <div class="card">
+      <h3>2. 记录时间写入 EEPROM 时，BCD 转换公式写错</h3>
+      <p>
+        满分代码在 <code>main.c:47-48</code> 用的是低 4 位取值，也就是 <code>%16</code>。<br />
+        你的代码在 <code>user\mian.c:74-75</code> 写成了 <code>%10</code>，这会把 BCD 码当普通二进制数处理。
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>满分代码</th>
+            <th>你的代码</th>
+            <th>影响</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>input_time[0] / 16 * 10 + input_time[0] % 16</code></td>
+            <td><code>ucrtc_cpp[0] / 16 * 10 + ucrtc_cpp[0] % 10</code></td>
+            <td>小时字节可能错，例如 <code>0x16 -&gt; 12</code></td>
+          </tr>
+          <tr>
+            <td><code>input_time[1] / 16 * 10 + input_time[1] % 16</code></td>
+            <td><code>ucrtc_cpp[1] / 16 * 10 + ucrtc_cpp[1] % 10</code></td>
+            <td>分钟字节可能错，例如 <code>0x23 -&gt; 25</code>，<code>0x47 -&gt; 41</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>3. EEPROM 读取驱动本身也有错误</h3>
+      <p>
+        这条不一定是截图里已经被扣到的每一分，但从驱动层看它确实是错的，而且优先级很高。
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>位置</th>
+            <th>你的代码</th>
+            <th>正确逻辑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>drover\iic.c:151-154</code></td>
+            <td>
+              <code>if(num) I2CSendAck(0);</code><br />
+              <code>if(num) I2CSendAck(1);</code>
+            </td>
+            <td>
+              应该是：<br />
+              <code>if(num) I2CSendAck(0);</code><br />
+              <code>else I2CSendAck(1);</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        你现在的写法会在“还没读完”的情况下，连续发 ACK 和 NACK，时序不标准，读数据容易不稳定。
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>4. 还有几处不是截图主因，但属于明显风险</h3>
+      <ul>
+        <li><code>user\mian.c:245-254</code> 没有像满分代码 <code>main.c:214-215</code> 那样先从 EEPROM 读旧值，导致 <code>new_old</code> 默认是 0，首次比较大小可能不符合题意。</li>
+        <li><code>drover\Seg.c:11-18</code> 先段选后位选，和满分代码 <code>Driver\Seg.c</code> 的“先消隐，再位选，再段选”顺序不同，可能产生显示残影。</li>
+        <li><code>drover\Seg.c:12</code> 小数点控制写成了 <code>P0 |= 0x80</code>，共阳数码管应当是 <code>P0 &= 0x7f</code>。</li>
+        <li><code>drover\iic.h:2</code> 还保留了一个不存在的 <code>include.h</code>，你的编译日志已经给出 <code>C318</code> 警告。这不一定扣功能分，但说明工程整理不干净。</li>
+      </ul>
+    </div>
+
+    <h2>按“扣分贡献”排序</h2>
+    <div class="card">
+      <ol>
+        <li><b>第一名：</b> <code>user\mian.c</code> 的调度器条件写反 + 时间变量位宽错误。这直接造成“输入数字丢失”，对应你截图里最多的错误项。</li>
+        <li><b>第二名：</b> <code>user\mian.c:74-75</code> 的 BCD 转换错误。这直接造成 EEPROM 地址0/1 的时间存储错误。</li>
+        <li><b>第三名：</b> <code>drover\iic.c</code> 的 ACK/NACK 逻辑错误。当前截图不一定全部由它触发，但它是客观存在的驱动 bug。</li>
+        <li><b>第四名：</b> 旧值未初始化、数码管刷新顺序不规范、无效头文件警告。这些更像稳定性和规范分风险。</li>
+      </ol>
+    </div>
+
+    <h2>最短修复路径</h2>
+    <div class="card">
+      <ol>
+        <li>先改 <code>Tick_Loop()</code>：把判断改成“当前时间减上次执行时间是否到周期”，同时把 <code>Noe_time</code> 改成 <code>unsigned long int</code>。</li>
+        <li>再改保存时间处的两行公式：全部把 <code>%10</code> 改成 <code>%16</code>。</li>
+        <li>然后改 <code>EEPROM_Read()</code> 的 ACK/NACK：第二个 <code>if(num)</code> 改成 <code>else</code>。</li>
+        <li>最后补上上电后从 EEPROM 读取旧值，并把数码管驱动顺序改回规范版。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <span class="tag ok">一句话总结</span>
+      你这次不是“不会做题”，而是 <b>主程序调度器写错</b> 和 <b>BCD 转换细节写错</b>，这两处刚好打在题目的核心判分点上，所以会出现“界面大体对了，但若干测试点被扣”的情况。
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+void Seg_Loop(unsigned char wela,unsigned char dula,unsigned char point);

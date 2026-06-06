@@ -1,0 +1,1 @@
+unsigned char ADC_Read(unsigned char addr);

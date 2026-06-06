@@ -1,0 +1,9 @@
+#include <STC15F2K60S2.H>
+#include "Seg.h"
+#include "GPIO.h"
+#include "Init.h"
+#include "Key.h"
+#include "Timer.h"
+#include "String.h"
+#include "iic.h"
+#include "wery.h"

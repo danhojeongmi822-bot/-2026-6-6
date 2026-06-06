@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯第十四届省赛单片机工程对比报告</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 1200px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; border-left: 5px solid #3498db; padding-left: 10px; margin-top: 30px; }
+        h3 { color: #16a085; margin-top: 20px; }
+        .section { background: white; border-radius: 8px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th { background-color: #3498db; color: white; padding: 12px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #ddd; }
+        tr:hover { background-color: #f5f5f5; }
+        .diff-missing { background-color: #ffebee; color: #c62828; }
+        .diff-partial { background-color: #fff3e0; color: #ef6c00; }
+        .diff-good { background-color: #e8f5e9; color: #2e7d32; }
+        .score { font-size: 1.2em; font-weight: bold; color: #e74c3c; }
+        .summary { background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .footer { text-align: center; margin-top: 40px; color: #7f8c8d; font-size: 0.9em; }
+        .code-block { background: #2d3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: 'Consolas', monospace; }
+        .toggle-btn { background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin: 10px 0; }
+        .toggle-btn:hover { background: #2980b9; }
+        .hidden { display: none; }
+        .rating-bar { height: 20px; background: #ecf0f1; border-radius: 10px; margin: 5px 0; overflow: hidden; }
+        .rating-fill { height: 100%; background: #2ecc71; }
+        .rating-label { display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+    <h1>蓝桥杯第十四届省赛单片机工程对比分析报告</h1>
+    <div class="summary">
+        <p><strong>生成时间：</strong>2026年3月11日</p>
+        <p><strong>分析对象：</strong>用户工程 (project/) vs 满分代码 (14+第十四届省赛_米醋工作室/)</p>
+        <p><strong>题目来源：</strong>第十四届蓝桥杯省赛单片机程序题</p>
+    </div>
+
+    <div class="section">
+        <h2>一、题目要求概述</h2>
+        <p>基于对题目PDF《程序题》、《考察重点》、《界面流转》的分析，本项目主要实现以下功能：</p>
+        <ul>
+            <li><strong>数据采集：</strong>PCF8591 ADC读取光照强度，DS18B20读取温度，NE555频率测量计算湿度</li>
+            <li><strong>实时时钟：</strong>DS1302提供时间显示</li>
+            <li><strong>显示系统：</strong>数码管显示时间界面、回显界面（温度/湿度/时间回显）、参数界面、采集界面</li>
+            <li><strong>按键控制：</strong>S4切换主界面，S5切换回显子界面，S8/S9调整参数，S9长按清零数据</li>
+            <li><strong>LED指示：</strong>L1-L6分别指示不同状态（界面、采集、超温、错误、温湿度同升等）</li>
+            <li><strong>触发采集：</strong>光照强度低于阈值时触发3秒采集，显示E-界面并记录数据</li>
+            <li><strong>数据处理：</strong>记录温度湿度最大值、平均值，判断温湿度是否同时上升</li>
+        </ul>
+        <p><strong>注：</strong>由于PDF文字识别可能存在误差，部分要求通过满分代码反推得出。</p>
+    </div>
+
+    <div class="section">
+        <h2>二、工程结构对比</h2>
+        <table>
+            <tr><th>方面</th><th>满分代码</th><th>用户代码</th><th>差异分析</th></tr>
+            <tr>
+                <td>目录结构</td>
+                <td>清晰分层：src/driver/, src/user/</td>
+                <td>较混乱：drover/, user/（drover疑似driver笔误）</td>
+                <td class="diff-partial">用户工程目录命名不规范，但功能文件齐全</td>
+            </tr>
+            <tr>
+                <td>文件组织</td>
+                <td>模块化：main.c + 多个驱动模块(.c/.h)</td>
+                <td>类似模块化，但main.c在drover文件夹</td>
+                <td class="diff-good">均采用模块化设计，用户工程main.c位置异常但不影响功能</td>
+            </tr>
+            <tr>
+                <td>代码风格</td>
+                <td>注释完整，变量命名规范，使用英文</td>
+                <td>注释较少，变量命名中英混合（如Shu_Du, Shi_Du_Max）</td>
+                <td class="diff-partial">用户代码可读性较差，但逻辑基本清晰</td>
+            </tr>
+            <tr>
+                <td>任务调度</td>
+                <td>使用结构体数组实现简单调度器，精确控制任务周期</td>
+                <td>类似调度器实现，但变量命名不同（Tick_suzu）</td>
+                <td class="diff-good">调度机制相同，实现正确</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>三、核心功能实现对比</h2>
+
+        <h3>1. 显示系统 (Seg_Proc)</h3>
+        <table>
+            <tr><th>显示模式</th><th>满分代码</th><th>用户代码</th><th>差异</th></tr>
+            <tr>
+                <td>时间界面</td>
+                <td>Seg_Show_Mode=0，显示时-分-秒</td>
+                <td>ui=0，显示时-分-秒（十六进制处理）</td>
+                <td class="diff-good">功能一致，显示格式相同</td>
+            </tr>
+            <tr>
+                <td>回显界面</td>
+                <td>Seg_Show_Mode=1，Echo_Show_Mode选择子模式</td>
+                <td>ui=1，ui_huixian选择子模式</td>
+                <td class="diff-good">模式划分相同</td>
+            </tr>
+            <tr>
+                <td>温度回显</td>
+                <td>显示"C"、最大值、平均值（保留一位小数）</td>
+                <td>显示"C"、最大值、当前值（保留一位小数）</td>
+                <td class="diff-partial"><strong>关键差异：</strong>用户显示当前值而非平均值，不符合题目要求</td>
+            </tr>
+            <tr>
+                <td>湿度回显</td>
+                <td>显示"H"、最大值、平均值</td>
+                <td>显示"H"、最大值、平均值（但平均值计算错误）</td>
+                <td class="diff-partial"><strong>关键差异：</strong>用户平均值计算为(最大值+当前值)/2，非累计平均</td>
+            </tr>
+            <tr>
+                <td>时间回显</td>
+                <td>显示"F"、采集次数、采集时间</td>
+                <td>显示"F"、采集次数、采集时间</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>参数界面</td>
+                <td>Seg_Show_Mode=2，显示"P"和温度参数值</td>
+                <td>ui=2，显示"P"和温度参数值</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>采集界面</td>
+                <td>触发采集时显示"E-"、当前温湿度</td>
+                <td>ui=3，显示"E"、当前温湿度</td>
+                <td class="diff-good">功能一致，显示字符略有差异</td>
+            </tr>
+        </table>
+
+        <h3>2. 数据采集与处理</h3>
+        <table>
+            <tr><th>功能点</th><th>满分代码</th><th>用户代码</th><th>差异</th></tr>
+            <tr>
+                <td>光照触发</td>
+                <td>ADC值<80且上次>80时触发</td>
+                <td>ADC值<120时触发（阈值不同）</td>
+                <td class="diff-partial">阈值可能不准确，且缺少下降沿检测</td>
+            </tr>
+            <tr>
+                <td>采集时长</td>
+                <td>固定3秒，期间显示E-界面</td>
+                <td>固定3秒，期间ui=3</td>
+                <td class="diff-good">实现正确</td>
+            </tr>
+            <tr>
+                <td>温度读取</td>
+                <td>调用rd_temperature()</td>
+                <td>调用DS18B20_Read()</td>
+                <td class="diff-good">实质相同</td>
+            </tr>
+            <tr>
+                <td>湿度计算</td>
+                <td>湿度 = 80*(Freq-200)/1800 + 10</td>
+                <td>湿度 = 2/45*(Freq-200) + 10</td>
+                <td class="diff-good">公式等价，实现正确</td>
+            </tr>
+            <tr>
+                <td>频率有效范围</td>
+                <td>200-2000Hz，超出范围标记错误</td>
+                <td>200-2000Hz，超出范围湿度=0并标记错误</td>
+                <td class="diff-good">处理方式合理</td>
+            </tr>
+            <tr>
+                <td>最大值记录</td>
+                <td>分别记录温湿度最大值</td>
+                <td>记录温度最大值，湿度最大值</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>平均值计算</td>
+                <td>累计平均值：∑(值)/次数</td>
+                <td>温度平均值缺失，湿度平均值计算错误</td>
+                <td class="diff-missing"><strong>严重缺失：</strong>未实现累计平均值功能</td>
+            </tr>
+            <tr>
+                <td>温湿度同升判断</td>
+                <td>记录本次是否同时上升</td>
+                <td>判断最大值是否同时超过历史最大值</td>
+                <td class="diff-partial">逻辑不同，可能不符合题意</td>
+            </tr>
+        </table>
+
+        <h3>3. 按键处理 (Key_Proc)</h3>
+        <table>
+            <tr><th>按键</th><th>满分代码</th><th>用户代码</th><th>差异</th></tr>
+            <tr>
+                <td>S4（模式切换）</td>
+                <td>在时间/回显/参数界面间循环切换</td>
+                <td>时间→回显→参数→时间循环</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>S5（子模式切换）</td>
+                <td>在回显界面的三个子模式间切换</td>
+                <td>在回显界面的三个子模式间切换</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>S8/S9（参数调整）</td>
+                <td>在参数界面调整温度参数，范围0-99</td>
+                <td>在参数界面调整温度参数</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>S9长按（清零）</td>
+                <td>在时间回显子模式下长按2秒清零所有数据</td>
+                <td>在时间界面长按2秒清零采集次数</td>
+                <td class="diff-partial"><strong>位置错误：</strong>应在回显界面时间回显模式下，且应清零全部数据</td>
+            </tr>
+        </table>
+
+        <h3>4. LED指示 (Led_Proc/GPIO_Proc)</h3>
+        <table>
+            <tr><th>LED</th><th>满分代码</th><th>用户代码</th><th>差异</th></tr>
+            <tr>
+                <td>L1（时间界面）</td>
+                <td>Seg_Show_Mode==0时点亮</td>
+                <td>ui==0时点亮</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>L2（回显界面）</td>
+                <td>Seg_Show_Mode==1时点亮</td>
+                <td>ui==1时点亮</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>L3（采集状态）</td>
+                <td>Triggered_Acquisition==1时点亮</td>
+                <td>ui==3时点亮</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>L4（超温闪烁）</td>
+                <td>温度>参数时0.1Hz闪烁</td>
+                <td>温度>参数时闪烁（频率近似0.1Hz）</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>L5（采集错误）</td>
+                <td>频率超出范围时点亮</td>
+                <td>湿度=0（频率无效）时点亮</td>
+                <td class="diff-good">功能一致</td>
+            </tr>
+            <tr>
+                <td>L6（温湿度同升）</td>
+                <td>温湿度同时上升时点亮</td>
+                <td>温湿度最大值同时超过历史最大值时点亮</td>
+                <td class="diff-partial">判断逻辑不同，可能不准确</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>四、差异总结与评分</h2>
+
+        <h3>主要问题汇总</h3>
+        <ol>
+            <li><strong>平均值计算缺失：</strong>未实现累计平均值功能，回显界面显示错误数据</li>
+            <li><strong>触发条件不精确：</strong>缺少下降沿检测，阈值可能不正确</li>
+            <li><strong>长按清零位置错误：</strong>应在时间回显子模式，而非时间界面</li>
+            <li><strong>温湿度同升判断逻辑有误：</strong>基于最大值比较而非本次上升趋势</li>
+            <li><strong>代码规范性不足：</strong>变量命名混乱，注释缺乏</li>
+        </ol>
+
+        <h3>评分建议（基于功能完整性）</h3>
+        <p>注：满分85分，根据题目要求分配权重估算。</p>
+
+        <div class="rating-label">
+            <span>显示系统（25分）</span>
+            <span>18/25</span>
+        </div>
+        <div class="rating-bar"><div class="rating-fill" style="width: 72%"></div></div>
+        <p>扣分：温度/湿度回显未显示平均值，显示错误数据。</p>
+
+        <div class="rating-label">
+            <span>数据采集（20分）</span>
+            <span>15/20</span>
+        </div>
+        <div class="rating-bar"><div class="rating-fill" style="width: 75%"></div></div>
+        <p>扣分：触发条件不精确，平均值计算缺失。</p>
+
+        <div class="rating-label">
+            <span>按键功能（15分）</span>
+            <span>12/15</span>
+        </div>
+        <div class="rating-bar"><div class="rating-fill" style="width: 80%"></div></div>
+        <p>扣分：长按清零位置错误，未清零全部数据。</p>
+
+        <div class="rating-label">
+            <span>LED指示（15分）</span>
+            <span>13/15</span>
+        </div>
+        <div class="rating-bar"><div class="rating-fill" style="width: 87%"></div></div>
+        <p>扣分：L6判断逻辑可能不准确。</p>
+
+        <div class="rating-label">
+            <span>代码规范（10分）</span>
+            <span>6/10</span>
+        </div>
+        <div class="rating-bar"><div class="rating-fill" style="width: 60%"></div></div>
+        <p>扣分：命名不规范，注释缺乏，目录结构混乱。</p>
+
+        <div class="summary">
+            <h3>总体评分：<span class="score">64/85分</span>（约75分）</h3>
+            <p><strong>评价：</strong>用户工程实现了基本功能框架，但在关键数据处理（平均值计算）和部分细节（触发条件、清零逻辑）上存在不足。代码规范性有待提高。建议重点修改平均值计算和长按清零功能。</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>五、改进建议</h2>
+        <ol>
+            <li><strong>修复平均值计算：</strong>参照满分代码，增加Temperature_Average_10x和Humidity_Average_10x变量，在每次采集时更新累计平均值。</li>
+            <li><strong>修正触发条件：</strong>改为检测下降沿（当前值<阈值且上次值>阈值），阈值建议使用80（对应光照强度）。</li>
+            <li><strong>调整长按清零：</strong>将清零功能移至回显界面时间回显子模式，长按S9清零全部数据（温度最大值、平均值、湿度最大值、平均值、采集次数、采集时间）。</li>
+            <li><strong>优化温湿度同升判断：</strong>改为记录本次采集值相对上次是否上升，而非与最大值比较。</li>
+            <li><strong>规范代码：</strong>统一变量命名（英文），增加关键注释，调整目录结构。</li>
+            <li><strong>测试边界条件：</strong>重点测试频率超出范围、温度超过参数值、连续触发等场景。</li>
+        </ol>
+    </div>
+
+    <div class="footer">
+        <p>报告生成工具：Claude Code | 分析日期：2026年3月11日</p>
+        <p>注：本报告基于代码静态分析生成，实际评分以官方裁判为准。</p>
+    </div>
+
+    <script>
+        // 简单的展开/收起功能
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                const target = document.getElementById(targetId);
+                if (target.classList.contains('hidden')) {
+                    target.classList.remove('hidden');
+                    btn.textContent = '收起';
+                } else {
+                    target.classList.add('hidden');
+                    btn.textContent = '展开';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

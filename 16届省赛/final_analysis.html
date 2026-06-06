@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>蓝桥杯省赛 - 最终错误分析</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        h1 { color: #2c3e50; border-bottom: 3px solid #e74c3c; padding-bottom: 10px; }
+        h2 { color: #34495e; border-left: 4px solid #e74c3c; padding-left: 10px; }
+        .error { background: #fdecea; border-left: 4px solid #e74c3c; padding: 15px; margin: 15px 0; }
+        .code { background: #fff3cd; padding: 10px; font-family: monospace; white-space: pre-wrap; margin: 10px 0; }
+        .correct { background: #d1ecf1; padding: 10px; font-family: monospace; white-space: pre-wrap; margin: 10px 0; }
+        .critical { color: #e74c3c; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #e74c3c; color: white; padding: 10px; }
+        td { padding: 10px; border: 1px solid #ddd; }
+        tr:nth-child(even) { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>蓝桥杯省赛 - 代码对比分析</h1>
+
+    <h2>一、测试结果对比</h2>
+    <table>
+        <tr><th>测试</th><th>条件</th><th>正确结果</th><th>你的结果</th><th>问题</th></tr>
+        <tr>
+            <td>1</td>
+            <td>初始状态<br>ADC:0.2V</td>
+            <td>L1-L4点亮</td>
+            <td>存在错误状态指示灯</td>
+            <td class="critical">L5-L7未熄灭<br>ucled初始化错误</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>距离22cm<br>徘徊状态</td>
+            <td>L1-L4、L8点亮</td>
+            <td>存在错误状态指示灯</td>
+            <td class="critical">L5-L7未熄灭</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>距离40cm<br>未接近</td>
+            <td>L1-L7均熄灭</td>
+            <td>错误</td>
+            <td class="critical">L5-L7未熄灭</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>跑动状态</td>
+            <td>L8闪烁0.1s</td>
+            <td>闪烁间隔error</td>
+            <td>已修复</td>
+        </tr>
+    </table>
+
+    <h2>二、关键错误：L5-L7未被控制</h2>
+    <div class="error">
+        <p><strong>你的Led_Proc函数：</strong></p>
+        <div class="code">void Led_Proc()
+{
+    if(ui==2)
+        Can_Bit_Suo = 1;
+    else
+        Can_Bit_Suo = 0;
+    
+    if(Can_Bit_Suo)
+        return;
+    
+    if(L_Number==1)
+        ucled[7] = 0;
+    if(L_Number==2)
+        ucled[7] = 1;
+    if(L_Number==3)
+    {
+        if(f100ms_t)
+            ucled[7] = 1;
+        else
+            ucled[7] = 0;
+    }
+    if(Jing)
+    {
+        switch(N_nomber)
+        {
+            case 1:
+                ucled[0] = 1;
+                ucled[1] = 0;
+                ucled[2] = 0;
+                ucled[3] = 0;
+                break;
+            // ...
+        }		
+    }else
+    {
+        ucled[0] = 0;
+        ucled[1] = 0;
+        ucled[2] = 0;
+        ucled[3] = 0;
+    }
+    // <span class="critical">问题：完全没有对ucled[4]、ucled[5]、ucled[6]的控制！</span>
+    // L5 = ucled[4], L6 = ucled[5], L7 = ucled[6]
+}</div>
+    </div>
+
+    <div class="error">
+        <p><strong>满分代码的Led_Proc函数：</strong></p>
+        <div class="correct">void Led_Proc()
+{
+    bit Temp_Relay_Flag;
+    if(!Relay_Led_Lock)
+    {
+        ucLed[0]=(Light_Level>=1);
+        ucLed[1]=(Light_Level>=2);
+        ucLed[2]=(Light_Level>=3);
+        ucLed[3]=(Light_Level>=4);
+        <span style="color:green">ucLed[4]=0;  // L5始终熄灭</span>
+        <span style="color:green">ucLed[5]=0;  // L6始终熄灭</span>
+        <span style="color:green">ucLed[6]=0;  // L7始终熄灭</span>
+        Temp_Relay_Flag=(Close_Flag&&Hot_Flag);
+        if((Relay_Flag==0)&&(Temp_Relay_Flag==1))
+            Relay_Conut++;
+        Relay_Flag=Temp_Relay_Flag;
+        Relay(Relay_Flag);
+    }
+    if(Stay_State)
+        ucLed[7]=0;
+    else if(Paralysis_State)
+        ucLed[7]=1;
+    else if(Run_State)
+        ucLed[7]=Led_Blink_Flag;
+    Led_Disp(ucLed);
+}</div>
+    </div>
+
+    <h2>三、第二个问题：ucled初始化值错误</h2>
+    <div class="error">
+        <p><strong>你的初始化：</strong></p>
+        <div class="code">unsigned char ucled[] = {1,1,0,0,0,0,0,0};  // L1、L2亮，其他灭</div>
+        <p><strong>满分代码初始化：</strong></p>
+        <div class="correct">pdata unsigned char ucLed[8] = {0, 0, 0, 0, 0, 0, 0, 0};  // 全部灭</div>
+        <p><strong>说明：</strong>满分代码在主循环中会根据条件动态设置LED状态，初始全灭是正确的。</p>
+    </div>
+
+    <h2>四、对比总结</h2>
+    <table>
+        <tr><th>项目</th><th>你的代码</th><th>满分代码</th><th>状态</th></tr>
+        <tr>
+            <td>L1-L4控制</td>
+            <td>接近时根据光强点亮 ✅</td>
+            <td>始终根据光强点亮 ❌</td>
+            <td>你的更正确</td>
+        </tr>
+        <tr>
+            <td>L5-L7控制</td>
+            <td>❌ 没有控制</td>
+            <td>✅ 始终设为0</td>
+            <td class="critical">你的有错误</td>
+        </tr>
+        <tr>
+            <td>L8控制</td>
+            <td>✅ 正确</td>
+            <td>✅ 正确</td>
+            <td>均可</td>
+        </tr>
+        <tr>
+            <td>ucled初始化</td>
+            <td>{1,1,0,0,0,0,0,0} ❌</td>
+            <td>{0,0,0,0,0,0,0,0} ✅</td>
+            <td class="critical">你的有错误</td>
+        </tr>
+        <tr>
+            <td>定时器初始化</td>
+            <td>✅ 已修复</td>
+            <td>✅ 正确</td>
+            <td>均已正确</td>
+        </tr>
+        <tr>
+            <td>参数界面锁定</td>
+            <td>✅ 已添加</td>
+            <td>✅ 正确</td>
+            <td>均已正确</td>
+        </tr>
+    </table>
+
+    <h2>五、你需要修改的地方</h2>
+    <div class="error">
+        <p><strong>修改1：在Led_Proc函数中添加L5-L7的控制</strong></p>
+        <div class="code">void Led_Proc()
+{
+    if(ui==2)
+        Can_Bit_Suo = 1;
+    else
+        Can_Bit_Suo = 0;
+    
+    if(Can_Bit_Suo)
+        return;
+    
+    <span style="color:green">// 添加L5-L7的控制</span>
+    <span style="color:green">ucled[4] = 0;  // L5熄灭</span>
+    <span style="color:green">ucled[5] = 0;  // L6熄灭</span>
+    <span style="color:green">ucled[6] = 0;  // L7熄灭</span>
+    
+    if(L_Number==1)
+        ucled[7] = 0;
+    // ... 其余代码不变
+}</div>
+    </div>
+
+    <div class="error">
+        <p><strong>修改2：修改ucled初始化值</strong></p>
+        <div class="code">// 原来：
+unsigned char ucled[] = {1,1,0,0,0,0,0,0};
+
+// 改为：
+unsigned char ucled[] = {0,0,0,0,0,0,0,0};</div>
+    </div>
+
+</div>
+</body>
+</html>

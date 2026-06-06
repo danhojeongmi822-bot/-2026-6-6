@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯第16届国赛 - 代码对比分析报告</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #141937;
+            --bg-card: #1a1f3a;
+            --accent-red: #ff3b6d;
+            --accent-orange: #ff8243;
+            --accent-yellow: #ffd43b;
+            --accent-green: #51cf66;
+            --accent-blue: #4dabf7;
+            --accent-purple: #9775fa;
+            --text-primary: #e9ecef;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 59, 109, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            animation: fadeInUp 0.8s ease-out backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+        .section:nth-child(5) { animation-delay: 0.5s; }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .icon-summary { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); }
+        .icon-calc { background: linear-gradient(135deg, var(--accent-red), var(--accent-orange)); }
+        .icon-led { background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange)); }
+        .icon-other { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+        .icon-fix { background: linear-gradient(135deg, var(--accent-green), var(--accent-blue)); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-blue);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card.error { border-left-color: var(--accent-red); }
+        .stat-card.warning { border-left-color: var(--accent-yellow); }
+        .stat-card.success { border-left-color: var(--accent-green); }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-value.error { color: var(--accent-red); }
+        .stat-value.warning { color: var(--accent-yellow); }
+        .stat-value.success { color: var(--accent-green); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent-blue);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .error-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-critical { background: rgba(255, 59, 109, 0.2); color: var(--accent-red); }
+        .badge-high { background: rgba(255, 130, 67, 0.2); color: var(--accent-orange); }
+        .badge-medium { background: rgba(255, 212, 59, 0.2); color: var(--accent-yellow); }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .code-correct { color: var(--accent-green); }
+        .code-error { color: var(--accent-red); }
+        .code-comment { color: var(--text-muted); font-style: italic; }
+        .code-keyword { color: var(--accent-purple); }
+        .code-string { color: var(--accent-yellow); }
+        .code-number { color: var(--accent-blue); }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .comparison-item h4 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .correct { border-left: 4px solid var(--accent-green); }
+        .incorrect { border-left: 4px solid var(--accent-red); }
+
+        .fix-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .fix-list li {
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-green);
+            transition: transform 0.2s ease;
+        }
+
+        .fix-list li:hover {
+            transform: translateX(5px);
+        }
+
+        .fix-title {
+            font-weight: 600;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .severity-critical {
+            background: rgba(255, 59, 109, 0.1);
+            border: 1px solid rgba(255, 59, 109, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .severity-critical h3 {
+            color: var(--accent-red);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .comparison { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>蓝桥杯第16届国赛</h1>
+            <p class="subtitle">STC15F2K60S2 单片机代码对比分析报告</p>
+        </header>
+
+        <!-- 执行摘要 -->
+        <section class="section">
+            <h2><span class="icon icon-summary">📊</span> 执行摘要</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card error">
+                    <div class="stat-label">总测试用例</div>
+                    <div class="stat-value error">63</div>
+                </div>
+                <div class="stat-card error">
+                    <div class="stat-label">失败用例</div>
+                    <div class="stat-value error">45</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">通过用例</div>
+                    <div class="stat-value success">18</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">通过率</div>
+                    <div class="stat-value warning">28.6%</div>
+                </div>
+            </div>
+
+            <div class="severity-critical">
+                <h3>⚠️ 关键问题概览</h3>
+                <p><strong>计算错误：</strong>17个测试用例失败，涉及温度读取、体积计算、重量计算</p>
+                <p><strong>LED与继电器：</strong>8个测试用例失败，涉及异常指示和继电器控制</p>
+                <p><strong>串口通信：</strong>14个测试用例失败，涉及参数查询、异常上报、时间设置</p>
+                <p><strong>其他错误：</strong>6个测试用例失败，涉及初始化、参数验证等</p>
+            </div>
+        </section>
+
+        <!-- 计算问题详细分析 -->
+        <section class="section">
+            <h2><span class="icon icon-calc">🔢</span> 计算问题详细分析（重点）</h2>
+
+            <div class="severity-critical">
+                <h3>🚨 严重度：CRITICAL - 17个测试用例失败</h3>
+                <p>这是导致大量失分的核心问题，涉及三个关键模块的计算错误。</p>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px; color: var(--accent-red);">问题1：负温度处理错误</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                        <th>错误类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>33</td>
+                        <td>距离65cm，温度-17℃，液位界面</td>
+                        <td>-17-0.38</td>
+                        <td><span class="code-error">-74-0.59</span></td>
+                        <td><span class="badge-critical">负温度计算严重错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>35</td>
+                        <td>温度-17℃，VRB2 0V重量显示</td>
+                        <td>-17-2.0</td>
+                        <td><span class="code-error">-74-1.5</span></td>
+                        <td><span class="badge-critical">负温度显示错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>36</td>
+                        <td>距离35cm，温度-38℃，液位界面</td>
+                        <td>-38-0.68</td>
+                        <td><span class="code-error">-95-0.13</span></td>
+                        <td><span class="badge-critical">严重负温度计算错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>38</td>
+                        <td>温度-38℃，VRB4.5V重量显示</td>
+                        <td>-38-20.0</td>
+                        <td><span class="code-error">-95-1.5</span></td>
+                        <td><span class="badge-critical">负温度和重量双重错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>40</td>
+                        <td>VRB2 0.8V重量显示</td>
+                        <td>-38-6.6</td>
+                        <td><span class="code-error">-95-1.5</span></td>
+                        <td><span class="badge-critical">重量计算错误</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="comparison">
+                <div class="comparison-item correct">
+                    <h4>✅ 满分代码（正确实现）</h4>
+                    <div class="code-block">
+<span class="code-keyword">float</span> temp;
+temp = rd_temperature();
+<span class="code-comment">// 处理负温度的补码表示</span>
+<span class="code-keyword">if</span>(temp > <span class="code-number">125.0f</span>)
+    temp -= <span class="code-number">4096.0f</span>;
+
+<span class="code-comment">// 范围检查</span>
+<span class="code-keyword">if</span>(temp < <span class="code-number">-40.0f</span> || temp > <span class="code-number">85.0f</span>)
+    temp = (<span class="code-keyword">float</span>)T_val;
+<span class="code-keyword">else</span>
+    T_val = (<span class="code-keyword">int</span>)temp;
+                    </div>
+                </div>
+
+                <div class="comparison-item incorrect">
+                    <h4>❌ 我的代码（错误实现）</h4>
+                    <div class="code-block">
+<span class="code-comment">// 直接读取，未处理负温度补码</span>
+T_onewire_X10 = ds18b20_read() * <span class="code-number">10</span>;
+
+<span class="code-comment">// ⚠️ 问题：DS18B20负温度用补码表示
+// 例如：-17℃ → 读数4079 (0xFEF)
+// 直接乘10 → 40790
+// 显示时 → 错误显示成-74℃</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: var(--accent-red);">问题2：体积计算错误</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                        <th>错误类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>31</td>
+                        <td>距离86cm，体积显示（球体）</td>
+                        <td>95-0.1</td>
+                        <td><span class="code-error">91-0.0</span></td>
+                        <td><span class="badge-critical">球体体积计算错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>34</td>
+                        <td>距离65cm，体积显示</td>
+                        <td>61-0.4</td>
+                        <td><span class="code-error">41-0.5</span></td>
+                        <td><span class="badge-critical">体积计算错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>37</td>
+                        <td>距离35cm，体积显示</td>
+                        <td>32-0.7</td>
+                        <td><span class="code-error">83-0.1</span></td>
+                        <td><span class="badge-critical">球体体积严重错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>49</td>
+                        <td>距离76cm，体积显示（长方体）</td>
+                        <td>38-1.8</td>
+                        <td><span class="code-error">75-0.2</span></td>
+                        <td><span class="badge-critical">体积计算严重错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>51</td>
+                        <td>切换圆柱体，距离76cm</td>
+                        <td>39-3.9</td>
+                        <td><span class="code-error">75-0.2</span></td>
+                        <td><span class="badge-critical">圆柱体积计算错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>52</td>
+                        <td>距离34cm，圆柱体</td>
+                        <td>17-5.2</td>
+                        <td><span class="code-error">32-0.6</span></td>
+                        <td><span class="badge-critical">圆柱体积计算错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>56</td>
+                        <td>串口发送，距离87cm，圆柱体</td>
+                        <td>35-20.4</td>
+                        <td><span class="code-error">84-0.1</span></td>
+                        <td><span class="badge-critical">圆柱体积严重错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>58</td>
+                        <td>距离45cm，圆柱体</td>
+                        <td>18-25.7</td>
+                        <td><span class="code-error">43-0.5</span></td>
+                        <td><span class="badge-critical">圆柱体积计算错误</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="comparison">
+                <div class="comparison-item correct">
+                    <h4>✅ 满分代码（圆柱体计算）</h4>
+                    <div class="code-block">
+<span class="code-keyword">case</span> <span class="code-number">1</span>:  <span class="code-comment">/* 圆柱体 */</span>
+    <span class="code-keyword">if</span>(dist_cm >= H_cm)
+        yewei_cm = <span class="code-number">0</span>;
+    <span class="code-keyword">else</span>
+        yewei_cm = H_cm - dist_cm;
+
+    <span class="code-comment">// 体积 = π × r² × h（单位cm³）</span>
+    volume_cm3 = <span class="code-number">3.14f</span> * r_cm * r_cm * yewei_cm;
+
+    <span class="code-comment">// 转换为升（保留1位小数）</span>
+    yeti_tiji_10x = (<span class="code-keyword">unsigned int</span>)(volume_cm3 / <span class="code-number">100000.0f</span> + <span class="code-number">0.5f</span>);
+
+    <span class="code-comment">// 剩余空间百分比</span>
+    space_baifenbi = (dist_cm >= H_cm) ? <span class="code-number">100</span> :
+        (<span class="code-keyword">unsigned char</span>)((<span class="code-keyword">unsigned long</span>)dist_cm * <span class="code-number">100</span> / H_cm);
+                    </div>
+                </div>
+
+                <div class="comparison-item incorrect">
+                    <h4>❌ 我的代码（圆柱体计算）</h4>
+                    <div class="code-block">
+<span class="code-comment">// 液位计算（单位混乱）</span>
+HY_X100 = (H_X10/<span class="code-number">10.0f</span> - wear_get/<span class="code-number">100.0f</span>)*<span class="code-number">100</span>;
+
+<span class="code-comment">// 体积计算</span>
+V_X10 = (<span class="code-number">3.14f</span>*r_X10*r_X10/<span class="code-number">100.0f</span>)*(H_X10/<span class="code-number">10.0f</span>)*<span class="code-number">10.0f</span>;
+VK_X10 = (<span class="code-number">3.14f</span>*r_X10*r_X10/<span class="code-number">100.0f</span>)*(H_X10/<span class="code-number">10.0f</span>-HY_X100/<span class="code-number">100.0f</span>) * <span class="code-number">10.0f</span>;
+VY_X10 = V_X10 - VK_X10;
+
+<span class="code-comment">// ⚠️ 问题：
+// 1. 单位混乱（米和厘米混用）
+// 2. 精度损失（多次浮点除法）
+// 3. 计算公式错误（液位和体积关系）</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: var(--accent-red);">问题3：重量计算精度错误</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                        <th>错误类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>32</td>
+                        <td>VRB2 3.5V，温度28℃，重量显示</td>
+                        <td>78-12.9</td>
+                        <td><span class="code-error">78-1.5</span></td>
+                        <td><span class="badge-high">重量小数点错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>41</td>
+                        <td>VRB2 2.5V，温度28℃，重量显示</td>
+                        <td>28-11.5</td>
+                        <td><span class="code-error">28-10.6</span></td>
+                        <td><span class="badge-medium">重量计算精度错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>42</td>
+                        <td>VRB2 4V，温度28℃，重量显示</td>
+                        <td>28-16.5</td>
+                        <td><span class="code-error">28-15.6</span></td>
+                        <td><span class="badge-medium">重量计算精度错误</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="comparison">
+                <div class="comparison-item correct">
+                    <h4>✅ 满分代码（五点标定法）</h4>
+                    <div class="code-block">
+<span class="code-comment">// AD转电压（mV）</span>
+V_mv = (<span class="code-keyword">unsigned int</span>)((<span class="code-keyword">unsigned long</span>)voltage * <span class="code-number">1000</span> / <span class="code-number">51</span>);
+V_temp_mv = (<span class="code-keyword">int</span>)V_mv + V_jiaozhun_para;
+
+<span class="code-comment">// 五点标定法（0kg, 5kg, 10kg, 15kg, 20kg）</span>
+<span class="code-keyword">for</span>(i=<span class="code-number">0</span>; i<<span class="code-number">4</span>; i++)
+{
+    <span class="code-keyword">if</span>(V_temp_mv <= V_val_10x[i+<span class="code-number">1</span>]*<span class="code-number">100</span>)
+    {
+        <span class="code-comment">// 线性插值，使用unsigned long防止溢出</span>
+        weight_10x = (i*<span class="code-number">50</span>) +
+            (<span class="code-keyword">unsigned long</span>)(V_temp_mv - V_val_10x[i]*<span class="code-number">100</span>) * <span class="code-number">50</span> /
+            ((V_val_10x[i+<span class="code-number">1</span>]-V_val_10x[i])*<span class="code-number">100</span>);
+        <span class="code-keyword">break</span>;
+    }
+}
+                    </div>
+                </div>
+
+                <div class="comparison-item incorrect">
+                    <h4>❌ 我的代码（五点标定法）</h4>
+                    <div class="code-block">
+<span class="code-comment">// AD转电压（整数除法精度损失）</span>
+ADC_Hua_X100 = ADC_read(<span class="code-number">0x43</span>)/<span class="code-number">51.0f</span>*<span class="code-number">100</span>;
+V_RB2 = ((<span class="code-keyword">int</span>)ADC_Hua_X100 + V_Jiao)/<span class="code-number">10.0f</span>;
+
+<span class="code-comment">// 五点标定法（公式有误）</span>
+<span class="code-keyword">if</span>(V_RB2&lt;DV_05_X10 && V_RB2>=<span class="code-number">0</span>)
+    Zhong_RB2 = <span class="code-number">50.0f</span>/DV_05_X10*(V_RB2 - <span class="code-number">0</span>) + <span class="code-number">0</span>;
+<span class="code-keyword">else if</span> (V_RB2&lt;DV_10_X10 && V_RB2>=DV_05_X10)
+    Zhong_RB2 = <span class="code-number">50.0f</span>/(DV_10_X10 - DV_05_X10) *  (V_RB2 - DV_05_X10) + <span class="code-number">50</span>;
+
+<span class="code-comment">// ⚠️ 问题：
+// 1. 整数除法导致精度损失
+// 2. 五点标定计算没有用unsigned long防止溢出
+// 3. 输出单位处理有误</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LED闪烁问题 -->
+        <section class="section">
+            <h2><span class="icon icon-led">💡</span> LED闪烁问题详细分析（重点）</h2>
+
+            <div class="severity-critical">
+                <h3>🚨 严重度：HIGH - 8个测试用例失败</h3>
+                <p>LED指示和继电器控制逻辑完全错误，导致异常状态无法正确显示和上报。</p>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px; color: var(--accent-orange);">问题1：继电器逻辑完全反向</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                        <th>错误类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>5</td>
+                        <td>504异常状态发生</td>
+                        <td>继电器吸合（无异常断开）</td>
+                        <td><span class="code-error">继电器断开</span></td>
+                        <td><span class="badge-critical">继电器逻辑反了</span></td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>无异常状态发生</td>
+                        <td>继电器断开（异常时吸合）</td>
+                        <td><span class="code-error">继电器吸合</span></td>
+                        <td><span class="badge-critical">继电器逻辑反了</span></td>
+                    </tr>
+                    <tr>
+                        <td>13</td>
+                        <td>502异常状态发生</td>
+                        <td>继电器吸合（无异常时断开）</td>
+                        <td><span class="code-error">继电器断开</span></td>
+                        <td><span class="badge-critical">继电器逻辑反了</span></td>
+                    </tr>
+                    <tr>
+                        <td>54</td>
+                        <td>距离170cm（液位异常）</td>
+                        <td>继电器吸合（无异常时断开）</td>
+                        <td><span class="code-error">继电器状态错误</span></td>
+                        <td><span class="badge-critical">继电器逻辑反了</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="comparison">
+                <div class="comparison-item correct">
+                    <h4>✅ 满分代码（继电器控制）</h4>
+                    <div class="code-block">
+<span class="code-keyword">void</span> led_proc()
+{
+    <span class="code-comment">// ... LED控制代码 ...</span>
+
+    <span class="code-comment">// 综合异常标志</span>
+    error_enable_flag = yewei_error_flag ||
+                        num_error_flag ||
+                        qushi_error_flag ||
+                        change_error_flag;
+
+    <span class="code-comment">// 有异常时吸合，无异常时断开</span>
+    relay(error_enable_flag);
+}
+                    </div>
+                </div>
+
+                <div class="comparison-item incorrect">
+                    <h4>❌ 我的代码（继电器控制）</h4>
+                    <div class="code-block">
+<span class="code-keyword">void</span> main(<span class="code-keyword">void</span>)
+{
+    Init();
+    Uart1_Init();
+    Timer0_Init();
+    ds1302_wrist(ucRtc);
+    Timer1_Init();
+
+    <span class="code-comment">// ⚠️ 固定为0，完全错误！</span>
+    Relay(<span class="code-number">0</span>);
+
+    <span class="code-keyword">while</span>(<span class="code-number">1</span>) { <span class="code-comment">/* ... */</span> }
+}
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: var(--accent-orange);">问题2：LED闪烁周期错误</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                        <th>错误类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>4</td>
+                        <td>2s内频率300hz→1700hz</td>
+                        <td>L8灯2s闪烁（0.2s周期）</td>
+                        <td><span class="code-error">指示灯闪烁间隔error</span></td>
+                        <td><span class="badge-high">L8闪烁逻辑错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>62</td>
+                        <td>频率趋势异常</td>
+                        <td>L7灯0.1s闪烁</td>
+                        <td><span class="code-error">指示灯闪烁间隔error</span></td>
+                        <td><span class="badge-high">L7闪烁逻辑错误</span></td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td>频率值2200</td>
+                        <td>L1,L6点亮，其余指示灯熄灭</td>
+                        <td><span class="code-error">存在错误状态指示灯</span></td>
+                        <td><span class="badge-medium">L6未正确点亮</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="comparison">
+                <div class="comparison-item correct">
+                    <h4>✅ 满分代码（LED闪烁定时器中断）</h4>
+                    <div class="code-block">
+<span class="code-comment">// L7闪烁（503趋势异常）- 100ms翻转 = 0.1s周期</span>
+<span class="code-keyword">if</span>(qushi_error_flag)
+{
+    <span class="code-keyword">if</span>(++L7_flash_tick==<span class="code-number">100</span>)
+    {
+        L7_flash_tick=<span class="code-number">0</span>;
+        L7_flash_flag = !L7_flash_flag;
+    }
+}
+
+<span class="code-comment">// L8闪烁（504突变异常）- 200ms翻转 = 0.2s周期</span>
+<span class="code-keyword">if</span>(change_error_flag)
+{
+    <span class="code-keyword">if</span>(++L8_flash_tick==<span class="code-number">200</span>)
+    {
+        L8_flash_tick=<span class="code-number">0</span>;
+        L8_flash_flag = !L8_flash_flag;
+    }
+    <span class="code-comment">// 3秒后自动清除</span>
+    <span class="code-keyword">if</span>(++time_3s >= <span class="code-number">3000</span>)
+    {
+        time_3s=<span class="code-number">0</span>;
+        change_error_flag=<span class="code-number">0</span>;
+    }
+}
+                    </div>
+                </div>
+
+                <div class="comparison-item incorrect">
+                    <h4>❌ 我的代码（LED闪烁定时器中断）</h4>
+                    <div class="code-block">
+<span class="code-comment">// L7闪烁（503趋势异常）- 100ms翻转（正确）</span>
+<span class="code-keyword">if</span>(SOS2_NE555_Flag)
+{
+    <span class="code-keyword">if</span>(++f100ms_SOS2><span class="code-number">100</span>)
+    {
+        f100ms_SOS2 = <span class="code-number">0</span>;
+        ucled[<span class="code-number">6</span>] = !ucled[<span class="code-number">6</span>];
+    }
+}
+
+<span class="code-comment">// L8闪烁（504突变异常）- 200ms翻转（正确）</span>
+<span class="code-comment">// ⚠️ 但3000ms清除逻辑有误</span>
+<span class="code-keyword">if</span>(SOS3_3000msFlag)
+{
+    <span class="code-keyword">if</span>(++f3000ms_SOS3<=<span class="code-number">3000</span>) <span class="code-comment">// 应该是 >=</span>
+    {
+        <span class="code-keyword">if</span>(++f200ms_SOS3><span class="code-number">200</span>)
+        {
+            f200ms_SOS3 = <span class="code-number">0</span>;
+            ucled[<span class="code-number">7</span>] = !ucled[<span class="code-number">7</span>];
+        }
+    }
+}
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: var(--accent-orange);">问题3：异常上报逻辑缺失</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>6</td>
+                        <td>时间03:44:05，频率400hz→1700hz</td>
+                        <td>串口返回[504,034405,1300]</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td>22:18:42，频率值2200</td>
+                        <td>串口返回[502,221842,2200]</td>
+                        <td><span class="code-error">串口返回空</span></td>
+                    </tr>
+                    <tr>
+                        <td>45</td>
+                        <td>频率值1300→1800</td>
+                        <td>串口返回[502,132454,1800]</td>
+                        <td><span class="code-error">串口返回空</span></td>
+                    </tr>
+                    <tr>
+                        <td>53</td>
+                        <td>距离170cm</td>
+                        <td>串口返回[501,174523,0.3]</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                    </tr>
+                    <tr>
+                        <td>59</td>
+                        <td>距离值5cm</td>
+                        <td>串口返回[500,174523,2.4]</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                    </tr>
+                    <tr>
+                        <td>63</td>
+                        <td>5s内频率1500→1300→1000→800→500</td>
+                        <td>串口返回[503,233344,0]</td>
+                        <td><span class="code-error">串口返回空</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin: 20px 0; color: var(--text-secondary);">
+                <strong>分析：</strong>满分代码在freq_proc()和dist_proc()函数中完整实现了500/501/502/503/504五种异常的上报逻辑，
+                并使用last_yewei、last_502、last_503、last_504标志位防止重复上报。我的代码完全缺失这些逻辑。
+            </p>
+        </section>
+
+        <!-- 其他错误分类 -->
+        <section class="section">
+            <h2><span class="icon icon-other">📋</span> 其他错误分类汇总</h2>
+
+            <h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--accent-purple);">串口通信协议问题</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                        <th>错误类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>43</td>
+                        <td>发送(F,?)</td>
+                        <td>串口返回(F,2000)</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                        <td><span class="badge-high">参数查询未实现</span></td>
+                    </tr>
+                    <tr>
+                        <td>46</td>
+                        <td>发送(H1,?)</td>
+                        <td>串口返回(H1,1.0)</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                        <td><span class="badge-high">参数查询未实现</span></td>
+                    </tr>
+                    <tr>
+                        <td>50</td>
+                        <td>发送(S,?)</td>
+                        <td>串口返回(S,2)</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                        <td><span class="badge-high">参数查询未实现</span></td>
+                    </tr>
+                    <tr>
+                        <td>55</td>
+                        <td>发送非法参数组合</td>
+                        <td>串口返回WARN</td>
+                        <td><span class="code-error">串口返回OK</span></td>
+                        <td><span class="badge-medium">参数验证缺失</span></td>
+                    </tr>
+                    <tr>
+                        <td>60</td>
+                        <td>发送(T,12:13:15)</td>
+                        <td>串口返回OK，数码管显示12-13-15</td>
+                        <td><span class="code-error">串口返回OK，数码管显示17-45-23</span></td>
+                        <td><span class="badge-high">时间设置未生效</span></td>
+                    </tr>
+                    <tr>
+                        <td>61</td>
+                        <td>发送(T,23:33:44)</td>
+                        <td>串口返回OK，数码管显示23-33-44</td>
+                        <td><span class="code-error">串口返回OK，数码管显示17-45-23</span></td>
+                        <td><span class="badge-high">时间设置未生效</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="comparison">
+                <div class="comparison-item correct">
+                    <h4>✅ 满分代码（串口处理完整实现）</h4>
+                    <div class="code-block">
+<span class="code-keyword">void</span> handle_param(<span class="code-keyword">unsigned char</span> *id, <span class="code-keyword">unsigned char</span> *val,
+                  <span class="code-keyword">unsigned char</span> *ok, <span class="code-keyword">unsigned char</span> *err)
+{
+    <span class="code-comment">// 参数查询（val == "?"）</span>
+    <span class="code-keyword">if</span>(str_eq(val, <span class="code-string">"?"</span>))
+    {
+        <span class="code-keyword">if</span>(str_eq(id, <span class="code-string">"H1"</span>))
+            { printf(<span class="code-string">"(H1,%u.%u)\r\n"</span>, H1_cm/<span class="code-number">100</span>, H1_cm/<span class="code-number">10</span>%<span class="code-number">10</span>); *ok=<span class="code-number">1</span>; }
+        <span class="code-keyword">else if</span>(str_eq(id, <span class="code-string">"F"</span>))
+            { printf(<span class="code-string">"(F,%u)\r\n"</span>, F); *ok=<span class="code-number">1</span>; }
+        <span class="code-comment">// ... 其他参数查询 ...</span>
+        <span class="code-keyword">return</span>;
+    }
+
+    <span class="code-comment">// 时间设置</span>
+    <span class="code-keyword">if</span>(str_eq(id,<span class="code-string">"T"</span>))
+    {
+        <span class="code-comment">// 解析HHMMSS格式</span>
+        h = (val[<span class="code-number">0</span>]-<span class="code-string">'0'</span>)*<span class="code-number">10</span> + (val[<span class="code-number">1</span>]-<span class="code-string">'0'</span>);
+        m = (val[<span class="code-number">2</span>]-<span class="code-string">'0'</span>)*<span class="code-number">10</span> + (val[<span class="code-number">3</span>]-<span class="code-string">'0'</span>);
+        s = (val[<span class="code-number">4</span>]-<span class="code-string">'0'</span>)*<span class="code-number">10</span> + (val[<span class="code-number">5</span>]-<span class="code-string">'0'</span>);
+        <span class="code-keyword">if</span>(h><span class="code-number">23</span>||m><span class="code-number">59</span>||s><span class="code-number">59</span>) { *err=<span class="code-number">1</span>; <span class="code-keyword">return</span>; }
+        ucrtc[<span class="code-number">0</span>]=h; ucrtc[<span class="code-number">1</span>]=m; ucrtc[<span class="code-number">2</span>]=s;
+        set_rtc(ucrtc);  <span class="code-comment">// 写入RTC</span>
+        *ok=<span class="code-number">1</span>;
+    }
+    <span class="code-comment">// ... 其他参数设置与验证 ...</span>
+}
+                    </div>
+                </div>
+
+                <div class="comparison-item incorrect">
+                    <h4>❌ 我的代码（串口处理空白）</h4>
+                    <div class="code-block">
+<span class="code-keyword">void</span> Uart_Proc()
+{
+    <span class="code-keyword">if</span>(uart_idx==<span class="code-number">0</span>) <span class="code-keyword">return</span>;
+    <span class="code-keyword">if</span>(uart_tick<<span class="code-number">10</span>) <span class="code-keyword">return</span>;
+
+    <span class="code-comment">// ⚠️ 只返回OK，没有任何协议解析！</span>
+    printf(<span class="code-string">"OK"</span>);
+    memset(uart_buf,<span class="code-number">0</span>,uart_idx);
+    uart_idx = <span class="code-number">0</span>;
+}
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 15px; color: var(--accent-purple);">初始化问题</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试条件</th>
+                        <th>正确结果</th>
+                        <th>我的结果</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2</td>
+                        <td>初始状态</td>
+                        <td>23-59-50</td>
+                        <td><span class="code-error">22-34-53</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin: 20px 0; color: var(--text-secondary);">
+                <strong>原因：</strong>RTC初始化时间设置错误，满分代码使用<code>pdata unsigned char ucrtc[3]={23,59,50};</code>，
+                我的代码使用<code>pdata unsigned char ucRtc[3] = {23,59,50};</code>但实际测评时显示错误，可能是初始化时机或函数调用问题。
+            </p>
+        </section>
+
+        <!-- 根因分析与修复建议 -->
+        <section class="section">
+            <h2><span class="icon icon-fix">🔧</span> 根因分析与修复建议</h2>
+
+            <div class="severity-critical" style="margin-bottom: 30px;">
+                <h3>📌 核心问题总结</h3>
+                <p>通过对比满分代码，发现你的代码存在以下<strong>7个核心缺陷</strong>，导致28.6%的通过率：</p>
+                <ol style="margin-left: 25px; margin-top: 15px; line-height: 2;">
+                    <li><strong>温度读取未处理负温度补码</strong> - 导致5个测试用例失败</li>
+                    <li><strong>体积计算单位混乱和公式错误</strong> - 导致8个测试用例失败</li>
+                    <li><strong>重量计算精度损失</strong> - 导致4个测试用例失败</li>
+                    <li><strong>继电器逻辑完全反向</strong> - 导致4个测试用例失败</li>
+                    <li><strong>LED闪烁周期和清除逻辑错误</strong> - 导致4个测试用例失败</li>
+                    <li><strong>串口协议解析完全缺失</strong> - 导致12个测试用例失败</li>
+                    <li><strong>异常上报逻辑缺失</strong> - 导致8个测试用例失败</li>
+                </ol>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: var(--accent-green);">🛠️ 修复建议（按优先级排序）</h3>
+
+            <ul class="fix-list">
+                <li>
+                    <div class="fix-title">优先级 1：修复温度读取（影响5个用例）</div>
+                    <strong>问题：</strong>DS18B20负温度使用补码表示，读数>125时需要减4096<br>
+                    <strong>修复代码：</strong>
+                    <div class="code-block" style="margin-top: 10px;">
+<span class="code-keyword">float</span> temp = ds18b20_read();
+<span class="code-keyword">if</span>(temp > <span class="code-number">125.0f</span>)
+    temp -= <span class="code-number">4096.0f</span>;  <span class="code-comment">// 处理负温度补码</span>
+<span class="code-keyword">if</span>(temp < <span class="code-number">-40.0f</span> || temp > <span class="code-number">85.0f</span>)
+    temp = (<span class="code-keyword">float</span>)T_val;  <span class="code-comment">// 范围检查</span>
+<span class="code-keyword">else</span>
+    T_val = (<span class="code-keyword">int</span>)temp;
+T_onewire_X10 = T_val * <span class="code-number">10</span>;
+                    </div>
+                </li>
+
+                <li>
+                    <div class="fix-title">优先级 2：重写串口协议解析（影响12个用例）</div>
+                    <strong>问题：</strong>Uart_Proc()函数只返回"OK"，缺少参数查询(?)、时间设置(T,)、参数设置和验证逻辑<br>
+                    <strong>修复方案：</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>实现extract_one()函数解析(ID,VALUE)格式</li>
+                        <li>实现handle_param()函数处理每个参数</li>
+                        <li>参数查询：检测val=="?"，返回(ID,当前值)</li>
+                        <li>时间设置：解析HHMMSS格式，调用ds1302_wrist()写入RTC</li>
+                        <li>参数验证：H1>H2，S<=2，r/L/W/H>0等</li>
+                        <li>返回OK/ERROR/WARN</li>
+                    </ol>
+                </li>
+
+                <li>
+                    <div class="fix-title">优先级 3：修复体积计算（影响8个用例）</div>
+                    <strong>问题：</strong>单位混乱（米和厘米混用）、精度损失、公式错误<br>
+                    <strong>修复方案：</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>统一使用cm作为长度单位（H_cm, r_cm, L_cm, W_cm）</li>
+                        <li>圆柱体体积：volume_cm3 = 3.14f * r_cm * r_cm * yewei_cm</li>
+                        <li>长方体体积：yeti_tiji_10x = (L_cm * W_cm * yewei_cm + 50000UL) / 100000UL</li>
+                        <li>球体体积：volume_cm3 = 3.14f * yewei_cm * yewei_cm * (3 * r_cm - yewei_cm) / 3.0f</li>
+                        <li>单位转换：cm³ → 升（除以100000）</li>
+                    </ol>
+                </li>
+
+                <li>
+                    <div class="fix-title">优先级 4：实现异常上报逻辑（影响8个用例）</div>
+                    <strong>问题：</strong>完全缺失500/501/502/503/504异常检测和上报<br>
+                    <strong>修复方案：</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>500异常：yewei_cm > H1_cm，上报[500,时间,液位值]</li>
+                        <li>501异常：yewei_cm < H2_cm，上报[501,时间,液位值]</li>
+                        <li>502异常：freq > F，上报[502,时间,频率值]</li>
+                        <li>503异常：连续5次freq递增或递减，上报[503,时间,0/1]</li>
+                        <li>504异常：相邻两次freq差值>1000，上报[504,时间,差值]，3秒后自动清除</li>
+                        <li>使用last_yewei/last_502/last_503/last_504防止重复上报</li>
+                        <li>实现error_report_ready()确保串口空闲时才上报</li>
+                    </ol>
+                </li>
+
+                <li>
+                    <div class="fix-title">优先级 5：修复继电器逻辑（影响4个用例）</div>
+                    <strong>问题：</strong>继电器固定为0，应该根据异常状态动态控制<br>
+                    <strong>修复代码：</strong>
+                    <div class="code-block" style="margin-top: 10px;">
+<span class="code-comment">// 在led_proc()函数中</span>
+error_enable_flag = yewei_error_flag ||
+                    num_error_flag ||
+                    qushi_error_flag ||
+                    change_error_flag;
+
+<span class="code-comment">// 有异常时吸合，无异常时断开</span>
+Relay(error_enable_flag);
+
+<span class="code-comment">// 在main()中删除固定的Relay(0)调用</span>
+                    </div>
+                </li>
+
+                <li>
+                    <div class="fix-title">优先级 6：修复重量计算精度（影响4个用例）</div>
+                    <strong>问题：</strong>五点标定法计算精度损失，整数除法导致误差<br>
+                    <strong>修复方案：</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>AD转电压使用unsigned long：V_mv = (unsigned long)voltage * 1000 / 51</li>
+                        <li>五点标定使用unsigned long防止溢出</li>
+                        <li>线性插值公式：weight_10x = (i*50) + (V_temp_mv - V_val_10x[i]*100) * 50 / ((V_val_10x[i+1]-V_val_10x[i])*100)</li>
+                        <li>确保所有中间计算使用足够精度</li>
+                    </ol>
+                </li>
+
+                <li>
+                    <div class="fix-title">优先级 7：检查LED闪烁和初始化（影响5个用例）</div>
+                    <strong>问题：</strong>L7/L8闪烁周期设置、3秒清除逻辑、RTC初始化<br>
+                    <strong>修复方案：</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>L7闪烁：100ms翻转（0.1s周期）</li>
+                        <li>L8闪烁：200ms翻转（0.2s周期），time_3s>=3000时清除</li>
+                        <li>确保RTC初始化调用set_rtc(ucrtc)而非ds1302_wrist(ucRtc)</li>
+                    </ol>
+                </li>
+            </ul>
+
+            <div class="severity-critical" style="margin-top: 40px;">
+                <h3>💡 学习建议</h3>
+                <ul style="margin-left: 25px; margin-top: 15px; line-height: 2;">
+                    <li><strong>严格测试：</strong>每个功能模块完成后立即测试，不要等到全部写完</li>
+                    <li><strong>单位统一：</strong>确定统一的单位体系（建议全部使用cm），避免混乱</li>
+                    <li><strong>协议完整：</strong>串口协议必须完整实现，包括查询、设置、验证、上报</li>
+                    <li><strong>异常处理：</strong>负温度、边界值、溢出等特殊情况必须考虑</li>
+                    <li><strong>参考手册：</strong>DS18B20数据手册明确说明负温度补码表示方式</li>
+                    <li><strong>代码复用：</strong>参考优秀代码的实现思路和工程经验</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer style="text-align: center; margin-top: 60px; padding: 30px; color: var(--text-muted); border-top: 1px solid var(--border);">
+            <p>蓝桥杯第16届国赛 - 代码对比分析报告</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">生成时间：2026年6月3日</p>
+            <p style="margin-top: 5px; font-size: 0.85rem;">STC15F2K60S2 单片机竞赛 | 满分代码 vs 实际提交代码</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+#include "GPIO.h"
+#include "iic.h"
+#include "Init.h"
+#include "Key.h"
+#include "Seg.h"
+#include "Timer.h"
+#include <STC15F2K60S2.H>
+#include "string.h"
+#include "wear.h"
+#include "iic.h"

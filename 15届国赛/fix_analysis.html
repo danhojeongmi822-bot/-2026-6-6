@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代码修改后的问题分析</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #e74c3c;
+            border-bottom: 3px solid #c0392b;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .error {
+            color: #e74c3c;
+            font-weight: bold;
+            background: rgba(231, 76, 60, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .code-block .correct {
+            color: #2ecc71;
+            font-weight: bold;
+            background: rgba(46, 204, 113, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .code-block .warning {
+            color: #f39c12;
+            font-weight: bold;
+            background: rgba(243, 156, 18, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .issue {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .issue.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        .issue strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        .comparison .your-code {
+            border-left: 4px solid #e74c3c;
+            padding-left: 15px;
+        }
+        .comparison .perfect-code {
+            border-left: 4px solid #2ecc71;
+            padding-left: 15px;
+        }
+        .comparison .label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .comparison .your-code .label {
+            background: #fee;
+            color: #e74c3c;
+        }
+        .comparison .perfect-code .label {
+            background: #efe;
+            color: #2ecc71;
+        }
+        .problem-list {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .problem-list h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+        .problem-item {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 3px solid #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .problem-item.fixed {
+            border-left-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+        .problem-item h4 {
+            color: #f39c12;
+            margin-bottom: 5px;
+        }
+        .problem-item.fixed h4 {
+            color: #2ecc71;
+        }
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .flow-step {
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 100px;
+            font-weight: bold;
+        }
+        .flow-step.normal {
+            background: #3498db;
+            color: white;
+        }
+        .flow-step.error {
+            background: #e74c3c;
+            color: white;
+        }
+        .flow-step.success {
+            background: #2ecc71;
+            color: white;
+        }
+        .flow-arrow {
+            font-size: 24px;
+            color: #555;
+        }
+        .highlight-box {
+            background: linear-gradient(120deg, #ff9a9e 0%, #fad0c4 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .solution-box {
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .summary-box {
+            background: linear-gradient(120deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #e74c3c;
+            color: white;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .badge-success {
+            background: #2ecc71;
+            color: white;
+        }
+        ul {
+            margin: 10px 0 10px 20px;
+        }
+        li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        .line-ref {
+            color: #888;
+            font-size: 12px;
+        }
+        .math-formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Georgia', serif;
+            border: 1px solid #dee2e6;
+            text-align: center;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 修改后代码问题分析</h1>
+
+        <!-- 问题总览 -->
+        <div class="card">
+            <h2>📋 发现的问题总览</h2>
+            <p>修改后代码仍有<strong>5个关键问题</strong>未解决：</p>
+
+            <div class="problem-list">
+                <h3>🔴 严重问题</h3>
+
+                <div class="problem-item">
+                    <h4>❌ 问题1：方向向量计算反了</h4>
+                    <p><code>(X_stat_cm - X_over)</code> 是从目标指向起点，应该是 <code>(X_over - X_stat_cm)</code></p>
+                </div>
+
+                <div class="problem-item">
+                    <h4>❌ 问题2：运动计算时机错误</h4>
+                    <p>在定时器中断中直接计算，但 <code>S_XY</code> 可能还没计算（还是0），导致除零</p>
+                </div>
+
+                <div class="problem-item">
+                    <h4>❌ 问题3：变量类型不匹配</h4>
+                    <p><code>X_new</code> 是 <code>unsigned int</code>，但运动会产生负方向的增量</p>
+                </div>
+
+                <div class="problem-item">
+                    <h4>❌ 问题4：NE555计数器仍然双重自增</h4>
+                    <p>第317-318行，<code>NE555_Tick</code> 被自增了两次</p>
+                </div>
+
+                <div class="problem-item">
+                    <h4>❌ 问题5：缺少到达标志处理</h4>
+                    <p>到达后没有设置LED3、没有3秒熄灭功能</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题1: 方向向量 -->
+        <div class="card">
+            <h2>🔴 问题1：方向向量计算反了</h2>
+
+            <div class="issue">
+                <strong>❌ 你的代码 (main.c:342-343)</strong>
+                <code>X_new += V_X10 / 10 * <span style="color:#e74c3c">(X_stat_cm - X_over)</span> / S_XY;</code><br>
+                <code>Y_new += V_X10 / 10 * <span style="color:#e74c3c">(Y_stat_cm - Y_over)</span> / S_XY;</code>
+            </div>
+
+            <h3>🔍 问题分析</h3>
+            <div class="highlight-box">
+                <p><strong>向量方向搞反了！</strong></p>
+                <ul>
+                    <li><code>(X_stat_cm - X_over)</code> = <strong>起点 - 终点</strong> = 从终点指向起点 ❌</li>
+                    <li><code>(X_over - X_stat_cm)</code> = <strong>终点 - 起点</strong> = 从起点指向终点 ✅</li>
+                </ul>
+            </div>
+
+            <div class="comparison">
+                <div class="your-code">
+                    <span class="label">你的代码 - 方向错误</span>
+                    <div class="code-block">
+<span class="comment">// 起点(0,0)，终点(100,50)</span>
+X_stat_cm = 0, X_over = 100
+Y_stat_cm = 0, Y_over = 50
+
+<span class="error">(X_stat_cm - X_over) = 0 - 100 = -100</span>
+<span class="error">(Y_stat_cm - Y_over) = 0 - 50 = -50</span>
+
+<span class="comment">// 方向：向左下方移动 ←↙</span>
+<span class="comment">// 但实际应该向右上方移动 →↗</span>
+                    </div>
+                </div>
+
+                <div class="perfect-code">
+                    <span class="label">满分代码 - 方向正确</span>
+                    <div class="code-block">
+<span class="comment">// 起点(0,0)，终点(100,50)</span>
+X_Start = 0, X_PurPose = 100
+Y_Start = 0, Y_PurPose = 50
+
+<span class="correct">X_Cos = (float)(X_PurPose - X_Start) / Len</span>
+<span class="correct">Y_Sin = (float)(Y_PurPose - Y_Start) / Len</span>
+
+X_Cos = (100 - 0) / 111.8 = <span class="correct">0.894</span>
+Y_Sin = (50 - 0) / 111.8 = <span class="correct">0.447</span>
+
+<span class="comment">// 方向：向右上方移动 →↗</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-box">
+                <strong>✅ 修复方法：</strong>
+                <div class="code-block">
+<span class="correct">// 改为：</span>
+X_new += V_X10 / 10 * <span class="correct">(X_over - X_stat_cm)</span> / S_XY;
+Y_new += V_X10 / 10 * <span class="correct">(Y_over - Y_stat_cm)</span> / S_XY;
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题2: 计算时机 -->
+        <div class="card">
+            <h2>🔴 问题2：运动计算时机错误（除零风险）</h2>
+
+            <div class="issue">
+                <strong>❌ 执行顺序问题</strong>
+                <p>定时器中断每1ms执行一次，但 <code>S_XY</code> 在主循环中计算，可能还没算就除零了！</p>
+            </div>
+
+            <div class="flow-diagram">
+                <div class="flow-step normal">按键按下</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step error">S_XY_Flag = 1<br>mode = 2</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step error">定时器中断<br>立即执行</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step error">S_XY 还是 0<br>除零错误！</div>
+            </div>
+
+            <div class="comparison">
+                <div class="your-code">
+                    <span class="label">你的代码 - 问题代码</span>
+                    <div class="code-block">
+<span class="comment">// Key_Proc() 中：</span>
+case 4:
+    X_stat_cm = X_new;
+    Y_stat_cm = Y_new;
+    mode = 2;
+    S_XY_Flag = 1;  <span class="comment">// 标志位置1</span>
+    break;
+
+<span class="comment">// Sge_Proc() 中（主循环）：</span>
+if(S_XY_Flag == 1)
+{
+    S_XY = sqrt(...);  <span class="comment">// 这里才计算S_XY</span>
+    S_XY_Flag = 0;
+}
+
+<span class="comment">// Timer1_Isr() 中（中断，每1ms）：</span>
+if(mode==2)
+{
+    <span class="error">// 此时 S_XY 可能还是 0！</span>
+    X_new += V_X10 / 10 * (...) / S_XY;
+    <span class="error">// 除零错误！</span>
+}
+                    </div>
+                </div>
+
+                <div class="perfect-code">
+                    <span class="label">满分代码 - 正确做法</span>
+                    <div class="code-block">
+<span class="comment">// 在 Seg_Proc() 中预计算方向</span>
+Sport_Length = sqrt(...);
+X_Cos = (float)(X_PurPose - X_Start) / Sport_Length;
+Y_Sin = (float)(Y_PurPose - Y_Start) / Sport_Length;
+
+<span class="comment">// 定时器中断中只做乘法</span>
+if(Sport_State == 1)
+{
+    <span class="correct">// 使用预计算好的 X_Cos, Y_Sin</span>
+    X_Current1000x += Sport_V10x * X_Cos / 10;
+    Y_Current1000x += Sport_V10x * Y_Sin / 10;
+}
+
+<span class="comment">// 关键：Sport_Length 在 Seg_Proc 中计算</span>
+<span class="comment">// Seg_Proc 在 main while(1) 中循环执行</span>
+<span class="comment">// 保证 Sport_Length 在运动前已计算好</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-box">
+                <strong>✅ 修复方法：</strong>
+                <ol>
+                    <li>在主循环的 <code>Sge_Proc()</code> 中计算方向分量，而不是在中断中</li>
+                    <li>中断中只使用预计算好的方向分量做乘法</li>
+                    <li>或者添加保护：<code>if(S_XY == 0) return;</code></li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 问题3: 变量类型 -->
+        <div class="card">
+            <h2>🔴 问题3：变量类型不匹配</h2>
+
+            <div class="issue">
+                <strong>❌ 类型定义 (main.c:23)</strong>
+                <code>pdata unsigned int X_new = 0, Y_new = 0;</code>
+            </div>
+
+            <h3>🔍 问题分析</h3>
+            <p><code>unsigned int</code> 是无符号整数，<strong>不能表示负数</strong>！</p>
+
+            <table>
+                <tr>
+                    <th>场景</th>
+                    <th>X_new 值</th>
+                    <th>增量</th>
+                    <th>结果</th>
+                    <th>正确吗？</th>
+                </tr>
+                <tr>
+                    <td>向右移动</td>
+                    <td>50</td>
+                    <td>+2</td>
+                    <td>52</td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td>向左移动</td>
+                    <td>50</td>
+                    <td>-2</td>
+                    <td><span style="color:red">65534</span></td>
+                    <td>❌ 溢出！</td>
+                </tr>
+            </table>
+
+            <div class="comparison">
+                <div class="your-code">
+                    <span class="label">你的代码</span>
+                    <div class="code-block">
+<span class="error">pdata unsigned int X_new = 0;</span>
+<span class="error">pdata unsigned int Y_new = 0;</span>
+
+<span class="comment">// 当增量为负数时：</span>
+X_new += -2;  <span class="comment">// unsigned 无法表示负数</span>
+<span class="comment">// 结果：X_new = 65534（溢出）</span>
+                    </div>
+                </div>
+
+                <div class="perfect-code">
+                    <span class="label">满分代码</span>
+                    <div class="code-block">
+<span class="correct">idata int X_Current = 0;</span>
+<span class="correct">idata int Y_Current = 0;</span>
+
+<span class="comment">// 使用 signed int 可以表示负数</span>
+X_Current += -2;  <span class="comment">// 正确：X_Current = -2</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-box">
+                <strong>✅ 修复方法：</strong>
+                <div class="code-block">
+<span class="comment">// 改为 signed 类型：</span>
+<span class="correct">idata int X_new = 0, Y_new = 0;</span>
+<span class="correct">idata int X_over = 0, Y_over = 0;</span>
+<span class="correct">idata int X_stat_cm = 0, Y_stat_cm = 0;</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题4: NE555计数器 -->
+        <div class="card">
+            <h2>🔴 问题4：NE555计数器仍然双重自增</h2>
+
+            <div class="issue">
+                <strong>❌ 你的代码 (main.c:317-318)</strong>
+                <code>NE555_Tick++;</code><br>
+                <code>if(++NE555_Tick>=1000)</code>
+            </div>
+
+            <h3>🔍 问题分析</h3>
+            <p><code>NE555_Tick</code> 被自增了<strong>两次</strong>！</p>
+
+            <div class="code-block">
+<span class="error">NE555_Tick++;</span>           <span class="comment">// 第1次自增：0 → 1</span>
+<span class="error">if(++NE555_Tick>=1000)</span>   <span class="comment">// 第2次自增：1 → 2</span>
+
+<span class="comment">// 每1ms自增2次，实际500ms就到1000</span>
+<span class="comment">// 导致频率测量值偏小一半！</span>
+            </div>
+
+            <div class="comparison">
+                <div class="your-code">
+                    <span class="label">你的代码</span>
+                    <div class="code-block">
+<span class="error">NE555_Tick++;</span>
+<span class="error">if(++NE555_Tick>=1000)</span>
+{
+    NE555_Tick = 0;
+    NE555_number = TH0<<8|TL0;
+    TH0 = TL0 =0;
+}
+<span class="comment">// 每500ms清零一次</span>
+<span class="comment">// 频率 = 计数值 × 2</span>
+                    </div>
+                </div>
+
+                <div class="perfect-code">
+                    <span class="label">满分代码</span>
+                    <div class="code-block">
+<span class="correct">if(++Timer200ms > 198)</span>
+{
+    Timer200ms = 0;
+    Freq = ((TH0 << 8) |TL0);
+    <span class="correct">Freq *= 5;</span>      <span class="comment">// 200ms → 1s</span>
+    TH0 = TL0 = 0;
+}
+<span class="comment">// 每200ms测量一次，乘5得到1秒频率</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-box">
+                <strong>✅ 修复方法：</strong>
+                <div class="code-block">
+<span class="comment">// 删除多余的 NE555_Tick++</span>
+<span class="correct">if(++NE555_Tick>=1000)</span>  <span class="comment">// 只保留一个自增</span>
+{
+    NE555_Tick = 0;
+    NE555_number = TH0<<8|TL0;
+    TH0 = TL0 = 0;
+}
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题5: 缺少LED3 -->
+        <div class="card">
+            <h2>🟡 问题5：缺少LED3到达指示功能</h2>
+
+            <div class="issue warning">
+                <strong>⚠️ 功能缺失</strong>
+                <p>到达目标点后，应该点亮LED3，3秒后自动熄灭。</p>
+            </div>
+
+            <div class="comparison">
+                <div class="your-code">
+                    <span class="label">你的代码 - 到达处理</span>
+                    <div class="code-block">
+if(到达判断条件)
+{
+    X_new = X_over;
+    Y_new = Y_over;
+    mode = 0;
+    <span class="error">// 缺少 LED3 点亮</span>
+    <span class="error">// 缺少 3秒定时器</span>
+}
+                    </div>
+                </div>
+
+                <div class="perfect-code">
+                    <span class="label">满分代码 - 到达处理</span>
+                    <div class="code-block">
+<span class="comment">// 主循环 Seg_Proc() 中：</span>
+if(Arrive_Flag)
+{
+    <span class="correct">ucLed[2] = 1;</span>           <span class="comment">// 点亮LED3</span>
+    <span class="correct">Led3_Glow_Flag = 1;</span>     <span class="comment">// 启动3秒计时</span>
+    Arrive_Flag = 0;
+}
+
+<span class="comment">// 定时器中断中：</span>
+if(Led3_Glow_Flag)
+{
+    if(++Led3_Glow_Timer3s == 3000)
+    {
+        Led3_Glow_Flag = 0;
+        Led3_Glow_Timer3s = 0;
+        <span class="correct">ucLed[2] = 0;</span>       <span class="comment">// 3秒后熄灭</span>
+    }
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 完整修复方案 -->
+        <div class="card">
+            <h2>✅ 完整修复方案</h2>
+
+            <div class="summary-box">
+                <h3>🎯 需要修改的地方</h3>
+                <ol>
+                    <li><strong>变量类型</strong>：<code>unsigned int</code> → <code>int</code>（有符号）</li>
+                    <li><strong>方向向量</strong>：<code>(起点-终点)</code> → <code>(终点-起点)</code></li>
+                    <li><strong>计算时机</strong>：在主循环中预计算方向，中断只做乘法</li>
+                    <li><strong>NE555计数</strong>：删除多余的 <code>NE555_Tick++</code></li>
+                    <li><strong>LED3功能</strong>：添加到达指示和3秒熄灭</li>
+                </ol>
+            </div>
+
+            <h3>📝 修改后的代码结构</h3>
+            <div class="code-block">
+<span class="comment">// 1. 变量定义（改为有符号）</span>
+<span class="correct">idata int X_new = 0, Y_new = 0;</span>
+<span class="correct">idata int X_over = 0, Y_over = 0;</span>
+<span class="correct">idata int X_stat_cm = 0, Y_stat_cm = 0;</span>
+<span class="correct">float X_Cos = 0, Y_Sin = 0;</span>  <span class="comment">// 方向分量</span>
+
+<span class="comment">// 2. 按键启动时</span>
+case 4:
+    if(Over_XY && mode==0)
+    {
+        X_stat_cm = X_new;
+        Y_stat_cm = Y_new;
+        mode = 2;
+        S_XY_Flag = 1;
+    }
+
+<span class="comment">// 3. 主循环 Sge_Proc() 中预计算</span>
+if(S_XY_Flag == 1)
+{
+    S_XY = sqrt((X_over-X_stat_cm)*(X_over-X_stat_cm) +
+                (Y_over-Y_stat_cm)*(Y_over-Y_stat_cm));
+
+    <span class="correct">if(S_XY > 0)</span>  <span class="comment">// 防止除零</span>
+    {
+        <span class="correct">X_Cos = (float)(X_over - X_stat_cm) / S_XY;</span>
+        <span class="correct">Y_Sin = (float)(Y_over - Y_stat_cm) / S_XY;</span>
+    }
+    S_XY_Flag = 0;
+}
+
+<span class="comment">// 4. 定时器中断中使用预计算的值</span>
+if(mode == 2)
+{
+    <span class="correct">X_new += (int)(V_X10 / 10 * X_Cos);</span>
+    <span class="correct">Y_new += (int)(V_X10 / 10 * Y_Sin);</span>
+}
+
+<span class="comment">// 5. 到达判断（使用距离）</span>
+<span class="correct">long dist_sq = (long)(X_new-X_over)*(X_new-X_over) +
+               (long)(Y_new-Y_over)*(Y_new-Y_over);</span>
+if(dist_sq <= 1)
+{
+    X_new = X_over;
+    Y_new = Y_over;
+    mode = 0;
+    <span class="correct">Over_Flag = 1;</span>  <span class="comment">// 触发LED3</span>
+}
+
+<span class="comment">// 6. NE555计数（删除多余的++）</span>
+<span class="correct">if(++NE555_Tick >= 1000)</span>  <span class="comment">// 只有一个++</span>
+{
+    NE555_Tick = 0;
+    NE555_number = TH0<<8|TL0;
+    TH0 = TL0 = 0;
+}
+            </div>
+        </div>
+
+        <!-- 对比表格 -->
+        <div class="card">
+            <h2>📊 修改前后对比</h2>
+            <table>
+                <tr>
+                    <th>问题</th>
+                    <th>修改前</th>
+                    <th>修改后</th>
+                    <th>状态</th>
+                </tr>
+                <tr>
+                    <td>变量类型</td>
+                    <td><code>unsigned int</code></td>
+                    <td><code>int</code></td>
+                    <td><span class="badge badge-success">待修改</span></td>
+                </tr>
+                <tr>
+                    <td>方向向量</td>
+                    <td><code>起点-终点</code> ❌</td>
+                    <td><code>终点-起点</code></td>
+                    <td><span class="badge badge-success">待修改</span></td>
+                </tr>
+                <tr>
+                    <td>计算时机</td>
+                    <td>中断中计算，会除零</td>
+                    <td>主循环预计算</td>
+                    <td><span class="badge badge-success">待修改</span></td>
+                </tr>
+                <tr>
+                    <td>NE555计数</td>
+                    <td>双重自增</td>
+                    <td>单次自增</td>
+                    <td><span class="badge badge-success">待修改</span></td>
+                </tr>
+                <tr>
+                    <td>LED3功能</td>
+                    <td>缺失</td>
+                    <td>添加3秒熄灭</td>
+                    <td><span class="badge badge-success">待修改</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="text-align: center; color: white; padding: 20px; font-size: 14px;">
+            <p>📄 分析完成 | 请按照上述方案逐一修改代码</p>
+            <p>修改后请重新测试所有功能</p>
+        </div>
+    </div>
+</body>
+</html>

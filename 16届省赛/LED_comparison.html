@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝桥杯省赛LED逻辑对比分析</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #16a085;
+            margin-top: 25px;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        .comparison-table th {
+            background-color: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        .comparison-table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+        .comparison-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .user-code {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+        .perfect-code {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+        .requirement {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+        .issue {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .issue-title {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .solution {
+            background-color: #d1e7dd;
+            border-left: 4px solid #198754;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .solution-title {
+            color: #198754;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .summary {
+            background-color: #e2e3e5;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 30px;
+        }
+        .highlight {
+            background-color: #ffeb3b;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .critical {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .important {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+        .note {
+            color: #6c757d;
+            font-style: italic;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .code-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        .code-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>第十六届蓝桥杯省赛 LED逻辑对比分析</h1>
+        
+        <div class="issue">
+            <div class="issue-title">⚠️ 主要问题：参数界面LED状态锁定功能缺失</div>
+            <p>根据题目要求第3.8节：<strong>"进入参数界面时，LED、继电器状态锁定（不可变化），退出参数界面后取消状态锁定"</strong></p>
+            <p>用户工程中<span class="critical">完全没有实现此功能</span>，导致在参数设置界面时，LED和继电器仍会根据环境参数变化，这不符合题目要求。</p>
+        </div>
+
+        <h2>一、题目要求概述</h2>
+        <div class="requirement">
+<strong>LED控制功能要求（第3.6节）：</strong>
+1. 灯光控制功能（L1-L4）：
+   - 当设备触发"接近"判定时，L1-L4指示灯有四种工作状态：
+     ① 光强等级(N1)：L1点亮，L2-L3-L4熄灭
+     ② 光强等级(N2)：L1-L2点亮，L3-L4熄灭
+     ③ 光强等级(N3)：L1-L2-L3点亮，L4熄灭
+     ④ 光强等级(N4)：L1-L2-L3-L4全点亮
+   - 未触发"接近"判定的情况下，L1-L2-L3-L4指示灯全部熄灭。
+
+2. 运动状态指示功能（L8）：
+   - 静止：L8熄灭
+   - 徘徊：L8点亮
+   - 跑动：L8间隔0.1秒切换亮、灭状态
+
+3. 继电器控制功能：
+   - 同时触发"接近"、"高温"判定时，控制继电器吸合，否则继电器断开。
+
+4. 参数界面锁定功能（第3.8节）：
+   - 进入参数界面时，LED、继电器状态锁定（不可变化）
+   - 退出参数界面后取消状态锁定
+        </div>
+
+        <h2>二、两个工程的LED逻辑对比</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th width="15%">功能模块</th>
+                    <th width="40%">用户工程实现</th>
+                    <th width="40%">满分工程实现</th>
+                    <th width="5%">评价</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>光强等级映射</strong></td>
+                    <td>
+                        <div class="user-code">
+if(ADC_Guang>=3.0) N_nomber = 1;
+else if((ADC_Guang<3.0)&&(ADC_Guang>=2.0)) N_nomber = 2;
+else if((ADC_Guang<2.0)&&(ADC_Guang>=0.5)) N_nomber = 3;
+else if(ADC_Guang<0.5) N_nomber = 4;
+                        </div>
+                        <p class="note">✅ 正确：符合题目要求</p>
+                    </td>
+                    <td>
+                        <div class="perfect-code">
+temp=Ad_Read(0x03);
+if(temp>=3*51)Light_Level=1;
+else if(temp>=2*51)Light_Level=2;
+else if(temp>=0.5*51)Light_Level=3;
+else Light_Level=4;
+                        </div>
+                        <p class="note">✅ 正确：ADC值转换为电压后逻辑相同</p>
+                    </td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td><strong>L1-L4控制逻辑</strong></td>
+                    <td>
+                        <div class="user-code">
+if(Jing) { // 接近时
+    switch(N_nomber) {
+        case 1: ucled[0]=1; ucled[1]=0; ucled[2]=0; ucled[3]=0; break;
+        case 2: ucled[0]=1; ucled[1]=1; ucled[2]=0; ucled[3]=0; break;
+        case 3: ucled[0]=1; ucled[1]=1; ucled[2]=1; ucled[3]=0; break;
+        case 4: ucled[0]=1; ucled[1]=1; ucled[2]=1; ucled[3]=1; break;
+    }
+} else { // 未接近时
+    ucled[0]=0; ucled[1]=0; ucled[2]=0; ucled[3]=0;
+}
+                        </div>
+                        <p class="note">✅ 正确：接近时根据光强点亮，未接近时全灭</p>
+                    </td>
+                    <td>
+                        <div class="perfect-code">
+// 问题代码：
+ucLed[0]=(Light_Level>=1);
+ucLed[1]=(Light_Level>=2);
+ucLed[2]=(Light_Level>=3);
+ucLed[3]=(Light_Level>=4);
+                        </div>
+                        <p class="note">❌ 错误：无论是否接近，始终根据光强点亮</p>
+                        <p class="note">满分代码中L1-L4逻辑与题目要求不符</p>
+                    </td>
+                    <td>⚠️</td>
+                </tr>
+                <tr>
+                    <td><strong>L8控制逻辑</strong></td>
+                    <td>
+                        <div class="user-code">
+if(L_Number==1) ucled[7] = 0;  // 静止
+if(L_Number==2) ucled[7] = 1;  // 徘徊
+if(L_Number==3) { // 跑动
+    if(f100ms_t) ucled[7] = 1;
+    else ucled[7] = 0;
+}
+                        </div>
+                        <p class="note">✅ 基本正确：但L_Number映射需确认</p>
+                    </td>
+                    <td>
+                        <div class="perfect-code">
+if(Stay_State) ucLed[7]=0;      // 静止
+else if(Paralysis_State) ucLed[7]=1;  // 徘徊
+else if(Run_State) ucLed[7]=Led_Blink_Flag;  // 跑动闪烁
+                        </div>
+                        <p class="note">✅ 正确：使用状态变量，逻辑清晰</p>
+                    </td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td><strong>参数界面锁定</strong></td>
+                    <td>
+                        <div class="user-code">
+// 无相关代码
+// 缺少状态锁定机制
+                        </div>
+                        <p class="note">❌ 缺失：未实现参数界面下的状态锁定</p>
+                    </td>
+                    <td>
+                        <div class="perfect-code">
+if(!Relay_Led_Lock) {
+    // LED和继电器控制代码
+    // 只有在未锁定时才执行
+}
+                        </div>
+                        <p class="note">✅ 正确：有Relay_Led_Lock标志控制</p>
+                    </td>
+                    <td>❌</td>
+                </tr>
+                <tr>
+                    <td><strong>继电器控制</strong></td>
+                    <td>
+                        <div class="user-code">
+if(Jing&&Can_T<T) Realy(1);  // 接近且高温
+else Realy(0);
+                        </div>
+                        <p class="note">✅ 正确：符合题目要求</p>
+                    </td>
+                    <td>
+                        <div class="perfect-code">
+Temp_Relay_Flag=(Close_Flag&&Hot_Flag);
+if((Relay_Flag==0)&&(Temp_Relay_Flag==1))
+    Relay_Conut++;
+Relay_Flag=Temp_Relay_Flag;
+Relay(Relay_Flag);
+                        </div>
+                        <p class="note">✅ 正确：有状态变化检测，计数准确</p>
+                    </td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td><strong>状态变化检测</strong></td>
+                    <td>
+                        <div class="user-code">
+// 无状态变化检测
+// 继电器计数逻辑可能不准确
+                        </div>
+                        <p class="note">❌ 缺失：可能导致继电器计数错误</p>
+                    </td>
+                    <td>
+                        <div class="perfect-code">
+if((Relay_Flag==0)&&(Temp_Relay_Flag==1))
+    Relay_Conut++;
+Relay_Flag=Temp_Relay_Flag;
+                        </div>
+                        <p class="note">✅ 正确：检测从断开到吸合的变化才计数</p>
+                    </td>
+                    <td>❌</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>三、关键差异分析</h2>
+        
+        <div class="issue">
+            <div class="issue-title">🚨 问题1：参数界面状态锁定缺失（最严重）</div>
+            <p><strong>题目要求：</strong>进入参数界面时，LED、继电器状态锁定（不可变化）</p>
+            <p><strong>用户工程：</strong>没有实现此功能，在参数设置界面时，LED和继电器仍会根据环境参数实时变化</p>
+            <p><strong>满分工程：</strong>使用<code>Relay_Led_Lock</code>标志，当进入参数界面时设置为1，退出时设置为0</p>
+            <p><strong>影响：</strong>这是功能缺失，会导致评测扣分</p>
+        </div>
+
+        <div class="issue">
+            <div class="issue-title">🚨 问题2：继电器吸合次数计数逻辑不准确</div>
+            <p><strong>题目要求：</strong>统计继电器吸合次数，在统计界面显示</p>
+            <p><strong>用户工程：</strong>直接在满足条件时计数，但每次循环都可能计数多次</p>
+            <p><strong>满分工程：</strong>检测从断开到吸合的<span class="highlight">状态变化</span>才计数一次，确保准确性</p>
+            <p><strong>影响：</strong>计数可能不准确，导致统计数据错误</p>
+        </div>
+
+        <div class="issue">
+            <div class="issue-title">⚠️ 问题3：满分代码L1-L4逻辑与题目要求不符</div>
+            <p><strong>题目要求：</strong>L1-L4只在接近时根据光强点亮，未接近时全灭</p>
+            <p><strong>满分工程：</strong>无论是否接近，L1-L4始终根据光强点亮</p>
+            <p><strong>用户工程：</strong>正确实现了此功能：只有接近时才点亮</p>
+            <p><strong>注意：</strong>用户工程在此功能上是正确的，满分代码反而有问题</p>
+        </div>
+
+        <div class="issue">
+            <div class="issue-title">⚠️ 问题4：运动状态映射可能不一致</div>
+            <p><strong>题目要求：</strong>ΔL＜5cm为静止(L1)，5cm≤ΔL＜10cm为徘徊(L2)，ΔL≥10cm为跑动(L3)</p>
+            <p><strong>用户工程：</strong>
+                <pre>
+if(Chazhi < 5) L_Number = 1;      // 静止
+if(Chazhi >= 5 && Chazhi < 10) L_Number = 2;  // 徘徊
+if(Chazhi >= 10) L_Number = 3;    // 跑动
+                </pre>
+            </p>
+            <p><strong>满分工程：</strong>
+                <pre>
+if(D_Distance<5)Temp_Motion_State=0;  // 静止
+else if(D_Distance<10)Temp_Motion_State=1;  // 徘徊
+else Temp_Motion_State=2;  // 跑动
+                </pre>
+            </p>
+            <p><strong>差异：</strong>用户工程用1、2、3表示状态，满分工程用0、1、2表示状态。这可能导致显示映射错误</p>
+        </div>
+
+        <h2>四、其他差异点</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>差异点</th>
+                    <th>用户工程</th>
+                    <th>满分工程</th>
+                    <th>建议</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>数码管显示刷新</td>
+                    <td>Seg_Slow计时80ms</td>
+                    <td>Seg_Slow_Down计时80ms</td>
+                    <td>两者相同</td>
+                </tr>
+                <tr>
+                    <td>按键消抖</td>
+                    <td>Key_Slow计时20ms</td>
+                    <td>Key_Slow_Down计时10ms</td>
+                    <td>满分工程响应更快</td>
+                </tr>
+                <tr>
+                    <td>温度读取间隔</td>
+                    <td>f200ms_Slow计时200ms</td>
+                    <td>Temperature_Slow_Down计时300ms</td>
+                    <td>用户工程读取更频繁</td>
+                </tr>
+                <tr>
+                    <td>距离读取间隔</td>
+                    <td>f1000ms_slow计时1000ms</td>
+                    <td>Distance_Slow_Down计时999ms</td>
+                    <td>基本相同</td>
+                </tr>
+                <tr>
+                    <td>ADC读取间隔</td>
+                    <td>与距离读取共用200ms</td>
+                    <td>AD_Slow_Down计时100ms</td>
+                    <td>满分工程更频繁</td>
+                </tr>
+                <tr>
+                    <td>初始化函数</td>
+                    <td>Init()关闭LED和继电器</td>
+                    <td>System_Init()关闭所有外设</td>
+                    <td>满分工程更完整</td>
+                </tr>
+                <tr>
+                    <td>定时器配置</td>
+                    <td>Timer1Init()在Timer.c中</td>
+                    <td>Timer1Init()在main.c中</td>
+                    <td>功能相同</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>五、修改建议</h2>
+        
+        <div class="solution">
+            <div class="solution-title">🔧 建议1：添加参数界面状态锁定功能</div>
+            <p>在main.c中添加全局变量：</p>
+            <div class="code-section">
+                <div class="code-title">修改代码示例：</div>
+                <div class="user-code">
+bit ui_Lock = 0;  // 参数界面锁定标志
+
+// 在Key_Proc函数中，当切换到参数界面时：
+case 4:
+    if(++ui>3) ui = 0;
+    ui_Can = 1;
+    ui_Lock = (ui == 2);  // 进入参数界面时锁定
+    break;
+
+// 在Mode_Proc函数中，当锁定时跳过LED和继电器控制：
+if(!ui_Lock) {
+    // 原有的LED和继电器控制代码
+}
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <div class="solution-title">🔧 建议2：改进继电器计数逻辑</div>
+            <p>添加状态变化检测，确保只计数一次：</p>
+            <div class="code-section">
+                <div class="code-title">修改代码示例：</div>
+                <div class="user-code">
+bit Relay_Flag = 0;  // 继电器状态标志
+
+// 在Mode_Proc函数中：
+bit Temp_Relay = (Jing && Can_T < T);
+if(Relay_Flag == 0 && Temp_Relay == 1) {
+    Relay_Number++;  // 从断开到吸合时计数
+}
+Relay_Flag = Temp_Relay;
+Realy(Temp_Relay);
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <div class="solution-title">🔧 建议3：统一运动状态映射</div>
+            <p>建议使用0、1、2表示状态，与满分工程保持一致：</p>
+            <div class="code-section">
+                <div class="code-title">修改代码示例：</div>
+                <div class="user-code">
+// 修改运动状态判定：
+if(Chazhi < 5) L_Number = 0;      // 静止
+else if(Chazhi < 10) L_Number = 1;  // 徘徊
+else L_Number = 2;                // 跑动
+
+// 修改LED显示：
+if(L_Number == 0) ucled[7] = 0;  // 静止-熄灭
+else if(L_Number == 1) ucled[7] = 1;  // 徘徊-点亮
+else if(L_Number == 2) {  // 跑动-闪烁
+    if(f100ms_t) ucled[7] = 1;
+    else ucled[7] = 0;
+}
+
+// 修改数码管显示：
+case 1:  // 运动检测界面
+    Seg_Buf[0] = 12;  // L
+    Seg_Buf[1] = L_Number + 1;  // 显示L1、L2、L3
+    // ...
+                </div>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>总结</h3>
+            <p>用户工程的主要问题集中在<strong class="critical">LED控制逻辑</strong>，特别是：</p>
+            <ol>
+                <li><strong class="critical">参数界面状态锁定功能完全缺失</strong> - 这是题目明确要求的功能</li>
+                <li><strong class="important">继电器计数逻辑不准确</strong> - 可能导致统计错误</li>
+                <li><strong>运动状态映射不一致</strong> - 可能导致显示错误</li>
+            </ol>
+            <p>建议优先修复<span class="highlight">参数界面状态锁定功能</span>，这是功能缺失，对评分影响最大。</p>
+            <p>满分代码虽然整体优秀，但在L1-L4控制逻辑上与题目要求不符，用户工程的实现反而更正确。</p>
+        </div>
+
+        <h2>六、文件路径参考</h2>
+        <p>用户工程main.c: <code>C:\Users\cheng\Desktop\蓝桥杯省赛\16届省赛\project\droier\main.c</code></p>
+        <p>满分工程main.c: <code>C:\Users\cheng\Desktop\蓝桥杯省赛\16届省赛\16+第十六届省赛（第一次）_米醋工作室\16 第十六届省赛（第一次）_米醋工作室\src\user\main.c</code></p>
+        <p>题目文档: <code>C:\Users\cheng\Desktop\蓝桥杯省赛\16届省赛\16+第十六届省赛（第一次）_米醋工作室\16 第十六届省赛（第一次）_米醋工作室\doc\SCMA_16P1D.pdf</code></p>
+        
+        <div style="text-align: center; margin-top: 40px; color: #7f8c8d; font-size: 12px;">
+            <p>蓝桥杯省赛LED逻辑对比分析报告</p>
+            <p>生成时间：2026年3月25日</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,283 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蓝桥杯单片机 PWM 完整教学过程</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --line: #d9e0ef;
+      --txt: #1d2433;
+      --muted: #5c667c;
+      --accent: #1f5bd8;
+      --warn: #b8341f;
+      --ok: #0e7a44;
+      --code: #0d1321;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--txt);
+      background: linear-gradient(180deg, #eef3ff 0%, var(--bg) 40%, var(--bg) 100%);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1100px; margin: 20px auto 40px; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(21, 35, 72, 0.06);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+    h3 { margin: 8px 0; font-size: 17px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 0 22px; }
+    .muted { color: var(--muted); }
+    .warn { color: var(--warn); font-weight: 700; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-right: 8px;
+      font-size: 12px;
+      background: #fff;
+    }
+    code {
+      background: #eef2fb;
+      border: 1px solid #dce3f4;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+    pre {
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--code);
+      color: #e8eefc;
+      font-size: 13px;
+      overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #eef3ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>蓝桥杯单片机 PWM 完整教学过程（基于你当前工程）</h1>
+      <p class="muted">适用工程：<code>drover/main.c</code> + <code>user/Timer.c</code> + <code>user/GPIO.c</code>（STC15F2K60S2，12MHz，12T）。</p>
+      <p>
+        <span class="tag">目标：PWM 1kHz</span>
+        <span class="tag">占空比：20% / 80%</span>
+        <span class="tag">触发条件：频率值与参数比较</span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>0. 先明确题目要你做什么</h2>
+      <ol>
+        <li>电机输出是 PWM 波。</li>
+        <li>PWM 频率固定 1kHz（周期 1ms）。</li>
+        <li>当 <code>频率数据 &gt; 频率参数</code> 时，占空比 80%。</li>
+        <li>当 <code>频率数据 &lt;= 频率参数</code> 时，占空比 20%。</li>
+      </ol>
+      <p class="warn">你当前代码里没有 Timer2 PWM 链路，所以评测会出现 MOTOR=0Hz / 0% 的扣分。</p>
+    </section>
+
+    <section class="card">
+      <h2>1. PWM 的核心思路（10格法）</h2>
+      <p>把 1ms 周期切成 10 份，每份 100us：</p>
+      <ul>
+        <li>10 份周期 = 1ms = 1kHz。</li>
+        <li>20% 占空比：高电平 2 份，低电平 8 份。</li>
+        <li>80% 占空比：高电平 8 份，低电平 2 份。</li>
+      </ul>
+      <pre><code>pwm_period = (pwm_period + 1) % 10;
+// compare=2  -> 高2格(20%)
+// compare=8  -> 高8格(80%)
+Motor(pwm_period &lt; compare);</code></pre>
+      <p>也可以写成满分代码那种反向比较：</p>
+      <pre><code>Motor(pwm_period &lt; 10 - Pwm_Compare); // compare=8得到80%，compare=2得到20%</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>2. 为什么要用 Timer2</h2>
+      <table>
+        <thead>
+          <tr><th>定时器</th><th>你工程当前用途</th><th>PWM建议</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Timer0</td><td>测频计数（模式5）</td><td>不要占用</td></tr>
+          <tr><td>Timer1</td><td>1ms 系统节拍 + 数码管扫描</td><td>不要再塞100us任务</td></tr>
+          <tr><td>Timer2</td><td>你当前未使用</td><td><span class="ok">最适合做100us PWM中断</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. 100us 定时参数怎么来（必须会算）</h2>
+      <p>12MHz + 12T 模式下，计数频率是 1MHz，也就是 1 个计数 = 1us。</p>
+      <p>要 100us 中断，就让定时器每 100 个计数溢出一次：</p>
+      <pre><code>重装值 = 65536 - 100 = 65436 = 0xFF9C
+T2H = 0xFF;
+T2L = 0x9C;</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>4. 按你当前工程结构，PWM 要改哪几个文件</h2>
+      <ol>
+        <li><code>user/GPIO.h</code>：声明 <code>void Motor(bit enable);</code></li>
+        <li><code>user/GPIO.c</code>：实现 Motor 输出（和继电器共用 0xA0 锁存器）</li>
+        <li><code>user/Timer.h</code>：声明 <code>void Timer2_Init(void);</code></li>
+        <li><code>user/Timer.c</code>：实现 Timer2 初始化</li>
+        <li><code>drover/main.c</code>：补 PWM 变量、Timer2 ISR、主函数调用、比较逻辑</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>5. 分步骤代码模板（可直接照着写）</h2>
+
+      <h3>Step A: GPIO层补 Motor</h3>
+      <pre><code>// user/GPIO.h
+void Motor(bit enable);
+
+// user/GPIO.c
+void Motor(bit enable)
+{
+    if(enable)
+        Rtcey_Temp |= 0x20;   // 电机位
+    else
+        Rtcey_Temp &= (~0x20);
+
+    if(Rtcey_Temp != Rtcey_Temp_Old)
+    {
+        P0 = Rtcey_Temp;
+        P2 = (P2 &amp; 0x1f) | 0xa0;
+        P2 &amp;= 0x1f;
+        Rtcey_Temp_Old = Rtcey_Temp;
+    }
+}</code></pre>
+
+      <h3>Step B: 定时器层补 Timer2_Init</h3>
+      <pre><code>// user/Timer.h
+void Timer2_Init(void);
+
+// user/Timer.c
+void Timer2_Init(void) // 100us@12MHz, 12T
+{
+    AUXR &amp;= 0xFB;  // T2 12T
+    T2L = 0x9C;
+    T2H = 0xFF;
+    IE2 |= 0x04;   // 允许T2中断
+    AUXR |= 0x10;  // 启动T2
+    EA = 1;
+}</code></pre>
+
+      <h3>Step C: 主程序补 PWM 变量</h3>
+      <pre><code>// drover/main.c 全局变量
+idata unsigned char Pwm_Period = 0;   // 0~9
+idata unsigned char Pwm_Compare = 2;  // 2=20%, 8=80%</code></pre>
+
+      <h3>Step D: 频率比较后更新占空比</h3>
+      <pre><code>// 在你1秒测频完成的地方（Timer1中断里）
+if (f1000ms++ &gt;= 1000)
+{
+    Pin_Lv_HZ = (TH0 &lt;&lt; 8) | TL0;
+    TH0 = TL0 = 0;
+    f1000ms = 0;
+
+    // 频率参数是kHz单位（float），换算成Hz再比较
+    if (Pin_Lv_HZ &gt; (unsigned int)(Chan_PinLV * 1000.0f))
+        Pwm_Compare = 8;   // 80%
+    else
+        Pwm_Compare = 2;   // 20%
+}</code></pre>
+
+      <h3>Step E: 补 Timer2 中断（PWM输出核心）</h3>
+      <pre><code>void Timer2_Isr(void) interrupt 12
+{
+    Pwm_Period = (++Pwm_Period) % 10;
+    Motor(Pwm_Period &lt; Pwm_Compare);
+}</code></pre>
+
+      <h3>Step F: main 里别忘了初始化</h3>
+      <pre><code>void main()
+{
+    Tick_Init();
+    Init();
+    Timer0_Init();
+    Timer2_Init();  // 新增
+    Timer1_Init();
+    while(1) Tick_Run();
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>6. 你的当前代码里，PWM最容易踩的坑（重点）</h2>
+      <table>
+        <thead>
+          <tr><th>坑</th><th>后果</th><th>正确做法</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>只写了 <code>Pwm_Compare</code>，没写 Timer2 ISR</td>
+            <td>MOTOR 频率=0，占空比=0</td>
+            <td>必须有 <code>interrupt 12</code> 每100us驱动输出</td>
+          </tr>
+          <tr>
+            <td>没实现 <code>Motor()</code> 函数</td>
+            <td>中断在跑，但硬件无波形</td>
+            <td>在 0xA0 锁存器中控制电机位 0x20</td>
+          </tr>
+          <tr>
+            <td>Timer2初始化忘了开中断位 <code>IE2|=0x04</code></td>
+            <td>中断不进</td>
+            <td>初始化时同时开 IE2 和 EA</td>
+          </tr>
+          <tr>
+            <td>比较单位不统一（Hz 对 kHz）</td>
+            <td>占空比一直固定，逻辑错</td>
+            <td>都转成 Hz 再比较</td>
+          </tr>
+          <tr>
+            <td>把复杂计算塞进 Timer2 ISR</td>
+            <td>中断超时，显示抖动</td>
+            <td>ISR 只做 <code>++period + Motor()</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>7. 自测流程（上板前后都要做）</h2>
+      <ol>
+        <li>强制 <code>Pwm_Compare=2</code>，示波器看电机脚：1kHz，约20%高电平。</li>
+        <li>强制 <code>Pwm_Compare=8</code>，示波器看电机脚：1kHz，约80%高电平。</li>
+        <li>恢复阈值判断，手动改 <code>Chan_PinLV</code>，确认占空比会切换。</li>
+        <li>运行全功能，确认数码管扫描无明显闪烁（说明ISR负担正常）。</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>8. 一句话收尾</h2>
+      <p>PWM 这题本质不是“会不会寄存器”，而是把 <strong>Timer2(100us节拍) + 10格法 + 电机位输出 + 阈值比较</strong> 连成一条闭环。你只要按上面 6 步接齐，MOTOR 的扣分点会成片消失。</p>
+    </section>
+  </div>
+</body>
+</html>

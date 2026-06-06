@@ -1,0 +1,521 @@
+14 _-_
+ 
+ 80
+
+1 void AD_DA()
+
+2{
+
+3
+
+unsigned char temp_ad;
+
+4
+
+temp_ad = Ad_Read(0x01);
+
+5
+
+// 80
+
+6
+
+if (Triggered_Acquisition == 0)
+
+7
+
+{
+
+8
+
+if ((temp_ad < 80) && (Voltage_Light_Value_Old > 80))
+
+9
+
+{
+
+10
+
+Triggered_Acquisition = 1;
+
+// 
+
+11
+
+Temperature_Acquisitioned = 0; // 
+
+12
+
+Humidity_Acquisitioned = 0; // 
+
+13
+
+Entry_Data = 0;
+
+// 
+
+14
+
+}
+
+15
+
+}
+
+16
+
+Voltage_Light_Value_Old = temp_ad;
+
+17 }
+
+
+1. 2.
+ = (×(-1) + ) /   
+
+1 void Get_Temperature()
+
+2{
+
+3
+
+float temp_temperature, temp_humidity;
+
+4
+
+bit up_temperature = 0; // 
+
+5
+
+temp_temperature = rd_temperature();
+
+6
+
+temp_humidity = 80.0 * (float)(Freq - 200) / 1800.0 + 10;
+
+7
+
+// 
+
+8
+
+if (Temperature_Acquisitioned == 0)
+
+9
+
+{
+
+10
+
+Hot_Temperature = (temp_temperature > Temperature_Para);
+
+11
+
+// 
+
+12
+
+if (temp_temperature > Temperature_Value)
+
+13
+
+up_temperature = 1;
+
+14
+
+else
+
+15
+
+up_temperature = 0;
+
+16
+
+Temperature_Value = temp_temperature;
+
+17
+
+Temperature_Acquisitioned = 1; // 
+
+18
+
+}
+
+19
+
+// 
+
+20
+
+if (Humidity_Acquisitioned == 0)
+
+21
+
+{
+
+22
+
+// 
+
+23
+
+if ((Freq > 2000) || (Freq < 200))
+
+No. 1 / 3
+
+14 _-_
+
+24
+
+Error_Acquisition_Flag = 1;
+
+25
+
+// 
+
+26
+
+else
+
+27
+
+{
+
+28
+
+Triggered_Num = (++Triggered_Num) % 100;
+
+29
+
+Error_Acquisition_Flag = 0;
+
+30
+
+31
+
+// 2
+
+32
+
+if (Triggered_Num >= 2)
+
+33
+
+{
+
+34
+
+// 
+
+35
+
+if ((temp_humidity > Humidity_Value) && (up_temperature))
+
+36
+
+Up_Temperature_Humidity = 1;
+
+37
+
+else
+
+38
+
+Up_Temperature_Humidity=0;
+
+39
+
+}
+
+40
+
+Humidity_Value = temp_humidity;
+
+41
+
+Humidity_Acquisitioned = 1; // 
+
+42
+
+}
+
+43
+
+}
+
+44
+
+// 
+
+45
+
+if (Error_Acquisition_Flag == 0)
+
+46
+
+{
+
+47
+
+if (Entry_Data == 0)
+
+48
+
+{
+
+49
+
+// 
+
+50
+
+if (Temperature_Value > Temperature_MAX)
+
+51
+
+Temperature_MAX = Temperature_Value;
+
+52
+
+Temperature_Average_10x = (Temperature_Average_10x * (Triggered_Num -
+
+1) + temp_temperature * 10) / Triggered_Num;
+
+53
+
+if (Humidity_Value > Humidity_MAX)
+
+54
+
+Humidity_MAX = Humidity_Value;
+
+55
+
+Humidity_Average_10x = (Humidity_Average_10x * (Triggered_Num - 1) +
+
+temp_humidity * 10) / Triggered_Num;
+
+56
+
+57
+
+// 
+
+58
+
+Triggered_Rtc[0] = ucRtc[0];
+
+59
+
+Triggered_Rtc[1] = ucRtc[1];
+
+60
+
+Triggered_Rtc[2] = ucRtc[2];
+
+61
+
+Entry_Data = 1; // 
+
+62
+
+}
+
+63
+
+}
+
+64 }
+
+ 
+
+bitTriggered_Acquisition if-else
+
+1
+
+if (Triggered_Acquisition == 0)
+
+2
+
+{
+
+3
+
+}
+
+4
+
+else
+
+5
+
+{
+
+6
+
+}
+
+0 
+
+No. 2 / 3
+
+14 _-_
+
+1 switch (Echo_Show_Mode)
+
+2{
+
+3
+
+case 0:
+
+4
+
+/*  */
+
+5
+
+Seg_Buf[0] = 12; // C
+
+6
+
+Seg_Buf[1] = 10;
+
+7
+
+// 0
+
+8
+
+Seg_Buf[2] = (Triggered_Num == 0) ? 10 : Temperature_MAX / 10 % 10;
+
+9
+
+Seg_Buf[3] = (Triggered_Num == 0) ? 10 : Temperature_MAX % 10;
+
+10
+
+Seg_Buf[4] = (Triggered_Num == 0) ? 10 : 11; //-
+
+11
+
+Seg_Buf[5] = (Triggered_Num == 0) ? 10 : Temperature_Average_10x / 100 %
+
+10;
+
+12
+
+Seg_Buf[6] = (Triggered_Num == 0) ? 10 : Temperature_Average_10x / 10 %
+
+10 + ',';
+
+13
+
+Seg_Buf[7] = (Triggered_Num == 0) ? 10 : Temperature_Average_10x % 10;
+
+14
+
+break;
+
+15
+
+case 1:
+
+16
+
+/*  */
+
+17
+
+Seg_Buf[0] = 13; // H
+
+18
+
+Seg_Buf[1] = 10;
+
+19
+
+// 0
+
+20
+
+Seg_Buf[2] = (Triggered_Num == 0) ? 10 : Humidity_MAX / 10 % 10;
+
+21
+
+Seg_Buf[3] = (Triggered_Num == 0) ? 10 : Humidity_MAX % 10;
+
+22
+
+Seg_Buf[4] = (Triggered_Num == 0) ? 10 : 11; //-
+
+23
+
+Seg_Buf[5] = (Triggered_Num == 0) ? 10 : Humidity_Average_10x / 100 % 10;
+
+24
+
+Seg_Buf[6] = (Triggered_Num == 0) ? 10 : Humidity_Average_10x / 10 % 10 +
+
+',';
+
+25
+
+Seg_Buf[7] = (Triggered_Num == 0) ? 10 : Humidity_Average_10x % 10;
+
+26
+
+break;
+
+27
+
+case 2:
+
+28
+
+/*  */
+
+29
+
+Seg_Buf[0] = 14; // F
+
+30
+
+Seg_Buf[1] = Triggered_Num / 10 % 10;
+
+31
+
+Seg_Buf[2] = Triggered_Num % 10;
+
+32
+
+// 0
+
+33
+
+Seg_Buf[3] = (Triggered_Num == 0) ? 10 : Triggered_Rtc[0] / 10;
+
+34
+
+Seg_Buf[4] = (Triggered_Num == 0) ? 10 : Triggered_Rtc[0] % 10;
+
+35
+
+Seg_Buf[5] = (Triggered_Num == 0) ? 10 : 11; //-
+
+36
+
+Seg_Buf[6] = (Triggered_Num == 0) ? 10 : Triggered_Rtc[1] / 10;
+
+37
+
+Seg_Buf[7] = (Triggered_Num == 0) ? 10 : Triggered_Rtc[1] % 10;
+
+38
+
+break;
+
+39 }
+
+No. 3 / 3
+
+

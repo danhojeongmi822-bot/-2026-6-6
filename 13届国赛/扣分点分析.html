@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第十三届蓝桥杯单片机国赛扣分点分析</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        .score-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .score-item:hover {
+            transform: translateY(-5px);
+        }
+        .score-item.failed {
+            border-left: 5px solid #ff4757;
+        }
+        .score-item.partial {
+            border-left: 5px solid #ffa502;
+        }
+        .score-item .label {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .score-item .score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2ed573;
+        }
+        .score-item.failed .score {
+            color: #ff4757;
+        }
+        .score-item.partial .score {
+            color: #ffa502;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+        }
+        .section h2 {
+            color: #1e3c72;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .section.failed {
+            border-left-color: #ff4757;
+            background: #fff5f5;
+        }
+        .section.partial {
+            border-left-color: #ffa502;
+            background: #fffbf0;
+        }
+        .problem-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .problem-box h3 {
+            color: #ff4757;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+        .problem-box.partial h3 {
+            color: #ffa502;
+        }
+        .code-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .code-box {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+        .code-box h4 {
+            color: #61afef;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .code-box.wrong {
+            border: 2px solid #ff4757;
+        }
+        .code-box.right {
+            border: 2px solid #2ed573;
+        }
+        .code-box pre {
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .highlight {
+            background: #ffeaa7;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .key-point {
+            background: #dfe6e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+        .key-point strong {
+            color: #1e3c72;
+        }
+        .solution {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .solution h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        .solution ul {
+            margin-left: 20px;
+        }
+        .solution li {
+            margin: 8px 0;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        .navigation a {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .navigation a:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .total-score {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .total-score .score-value {
+            font-size: 4em;
+            font-weight: bold;
+        }
+        .total-score .score-label {
+            font-size: 1.5em;
+            opacity: 0.9;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .code-comparison {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 1.8em;
+            }
+            .score-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>第十三届蓝桥杯单片机国赛</h1>
+            <p>扣分点详细分析与解决方案</p>
+        </header>
+
+        <div class="total-score">
+            <div class="score-value">15分</div>
+            <div class="score-label">满分100分，您获得了85分</div>
+        </div>
+
+        <div class="score-summary">
+            <div class="score-item failed">
+                <div class="label">EEPROM</div>
+                <div class="score">0/10</div>
+            </div>
+            <div class="score-item partial">
+                <div class="label">超声波测距</div>
+                <div class="score">1/10</div>
+            </div>
+            <div class="score-item partial">
+                <div class="label">DAC输出</div>
+                <div class="score">2/10</div>
+            </div>
+            <div class="score-item partial">
+                <div class="label">频率显示</div>
+                <div class="score">3/10</div>
+            </div>
+            <div class="score-item partial">
+                <div class="label">PWM输出</div>
+                <div class="score">4/10</div>
+            </div>
+            <div class="score-item partial">
+                <div class="label">参数设置</div>
+                <div class="score">5/10</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 第一个扣分点：EEPROM -->
+            <div class="section failed">
+                <h2>❌ 扣分点1：EEPROM (0分)</h2>
+                <div class="problem-box">
+                    <h3>问题描述</h3>
+                    <p>EEPROM读取失败，无法正确保存和读取继电器动作次数。</p>
+                </div>
+                
+                <div class="key-point">
+                    <strong>核心问题：</strong>您的代码在每次EEPROM_Proc()调用时都会写入数据，但没有正确实现读取逻辑和继电器动作检测机制。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码 (drover/main.c)</h4>
+                        <pre>void EEPROM_Proc()
+{
+    EEPROM_Write(&jidianqi_cishu,0,1);
+    Jv_Li_CM = Wery_Texm();
+}</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>// 需要在初始化时读取EEPROM
+Relay_Num = 0;
+EEPROM_Read(&Relay_Num, 0, 1);
+
+// 继电器动作检测
+Relay_Work = (Distance_Value > Distance_Para_M_10x * 10);
+if (Relay_Work != Relay_Work_Old)
+{
+    Relay(Relay_Work);
+    Relay_Num++;  // 每次动作+1
+    EEPROM_Write(&Relay_Num, 0, 1);  // 写入EEPROM
+    Relay_Work_Old = Relay_Work;
+}</pre>
+                    </div>
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>缺少初始化读取：</strong>程序启动时需要从EEPROM读取保存的继电器次数</li>
+                        <li><strong>缺少动作检测：</strong>需要检测继电器状态变化（从吸合到释放或反之）时才计数</li>
+                        <li><strong>写入时机错误：</strong>不应该在EEPROM_Proc中频繁写入，应该在继电器状态改变时写入</li>
+                        <li><strong>EEPROM读取函数：</strong>您有EEPROM_Read函数但没有使用</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 第二个扣分点：超声波测距 -->
+            <div class="section partial">
+                <h2>⚠️ 扣分点2：超声波测距 (1分)</h2>
+                <div class="problem-box partial">
+                    <h3>问题描述</h3>
+                    <p>超声波测距偏差较大，没有使用滤波算法导致数据不稳定。</p>
+                </div>
+
+                <div class="key-point">
+                    <strong>核心问题：</strong>满分代码使用了移动平均滤波(Moving Average Filter)来平滑超声波数据，而您的代码直接使用原始数据。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码 (drover/main.c)</h4>
+                        <pre>void EEPROM_Proc()
+{
+    Jv_Li_CM = Wery_Texm();  // 直接使用原始数据
+}</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>// 使用移动平均滤波
+void Get_Distance()
+{
+    unsigned char temp;
+    temp = Ut_Wave_Data();
+    if (temp != 0)
+        Distance_Value = Moving_Average_Filter(temp);
+}</pre>
+                    </div>
+                </div>
+
+                <div class="key-point">
+                    <strong>补充问题：</strong>您的wery.c中超声波初始化没有关闭总中断(EA=0)，而满分代码在发射超声波前关闭了中断，发射完后再打开。这可能会导致测量不稳定。
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>添加滤波算法：</strong>实现Moving_Average_Filter函数对超声波数据进行平滑处理</li>
+                        <li><strong>中断管理：</strong>在发送超声波前关闭中断，完成后打开中断，避免测量干扰</li>
+                        <li><strong>数据有效性检查：</strong>判断返回数据是否为0，如果为0则不更新距离值</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 第三个扣分点：DAC输出 -->
+            <div class="section partial">
+                <h2>⚠️ 扣分点3：DAC输出 (2分)</h2>
+                <div class="problem-box partial">
+                    <h3>问题描述</h3>
+                    <p>DAC输出偏差较大，没有正确实现分段控制逻辑。</p>
+                </div>
+
+                <div class="key-point">
+                    <strong>核心问题：</strong>满分代码实现了精确的三段式DAC输出控制，而您的代码逻辑不完整。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码 (drover/main.c)</h4>
+                        <pre>void ADC_Proc()
+{
+    ADC_SHUzi = ADC_Read(0x43);
+    Shi_Du = (ADC_SHUzi/255.0*5.0)*20.0;
+    
+    if(Shi_Du<=Chan_SHIDU)
+        DAC_Wiret = 1.0*51.0;
+    else
+    if(Shi_Du>1.0&&Shi_Du<80.0f)
+        DAC_Wiret = ((4.0f/(80.0f-(float)Chan_SHIDU))
+                    *((float)Shi_Du-(float)Chan_SHIDU)+1.0)*51.0f;
+    else
+    if(Shi_Du>=80)
+        DAC_Wiret = 5.0f*51.0f;
+    
+    DAC_Sand(DAC_Wiret);
+}</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>void AD_DA()
+{
+    unsigned char temp;
+    float da_temp;
+    temp = Ad_Read(0x43);
+    Humidity_Value = 100 * temp / 255;
+    
+    // 三段式DAC输出
+    if (Humidity_Para > Humidity_Value)
+        Da_Write(1 * 51);      // 湿度≤参数：1V
+    else if (Humidity_Value > 80)
+        Da_Write(5 * 51);      // 湿度>80%：5V
+    else
+    {
+        // 湿度在参数~80%之间：线性映射
+        da_temp = 4 * (float)(80 - Humidity_Value) 
+                       / (float)(80 - Humidity_Para);
+        Da_Write(da_temp * 51);
+    }
+}</pre>
+                    </div>
+                </div>
+
+                <div class="key-point">
+                    <strong>关键差异：</strong>
+                    <ul>
+                        <li>满分代码使用 <span class="highlight">Humidity_Value = 100 * temp / 255</span> 计算湿度</li>
+                        <li>满分代码的判断是 <span class="highlight">Humidity_Para > Humidity_Value</span>（参数大于当前值）</li>
+                        <li>满分代码在中间段使用 <span class="highlight">80 - Humidity_Value</span> 而不是 <span class="highlight">Shi_Du - Chan_SHIDU</span></li>
+                    </ul>
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>正确的湿度计算：</strong>使用 <code>Humidity_Value = 100 * temp / 255</code></li>
+                        <li><strong>修正判断条件：</strong>应该是参数 > 当前湿度时输出1V</li>
+                        <li><strong>线性映射公式：</strong>中间段使用 <code>4 * (80 - Hum_Value) / (80 - Hum_Para)</code></li>
+                        <li><strong>调用正确的函数名：</strong>满分代码使用 <code>Da_Write</code> 而不是 <code>DAC_Sand</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 第四个扣分点：频率显示 -->
+            <div class="section partial">
+                <h2>⚠️ 扣分点4：频率显示 (3分)</h2>
+                <div class="problem-box partial">
+                    <h3>问题描述</h3>
+                    <p>频率显示偏差大，数码管显示格式不正确。</p>
+                </div>
+
+                <div class="key-point">
+                    <strong>核心问题：</strong>您的频率显示逻辑没有正确处理高位消隐，且显示格式与题目要求不符。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码 (drover/main.c)</h4>
+                        <pre>// Hz显示
+Seg_Buf[0] = 16;  // 显示字符可能不对
+Seg_Buf[1] = 10;
+Seg_Buf[2] = Pin_Lv_HZ/100000%10;
+Seg_Buf[3] = Pin_Lv_HZ/10000%10;
+Seg_Buf[4] = Pin_Lv_HZ/1000%10;
+Seg_Buf[5] = Pin_Lv_HZ/100%10;
+Seg_Buf[6] = Pin_Lv_HZ/10%10;
+Seg_Buf[7] = Pin_Lv_HZ%10;</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>// Hz显示 - 带消隐处理
+Seg_Buf[0] = 11; // F
+Seg_Buf[1] = 10;
+Seg_Buf[2] = 10;
+// 显示各位Hz
+if (Freq_Show_Mode == 0)
+{
+    Seg_Buf[3] = (Freq_Value / 10000 == 0) 
+                     ? 10 : Freq_Value / 10000;
+    Seg_Buf[4] = ((Freq_Value / 1000 % 10 == 0) 
+                     && (Seg_Buf[3] == 10)) 
+                     ? 10 : Freq_Value / 1000 % 10;
+    Seg_Buf[5] = ((Freq_Value / 100 % 10 == 0) 
+                     && (Seg_Buf[4] == 10)) 
+                     ? 10 : Freq_Value / 100 % 10;
+    Seg_Buf[6] = ((Freq_Value / 10 % 10 == 0) 
+                     && (Seg_Buf[5] == 10)) 
+                     ? 10 : Freq_Value / 10 % 10;
+    Seg_Buf[7] = Freq_Value % 10;
+}</pre>
+                    </div>
+                </div>
+
+                <div class="key-point">
+                    <strong>关键差异：</strong>
+                    <ul>
+                        <li>满分代码使用 <span class="highlight">Seg_Buf[0] = 11</span> 表示"F"，您使用的是16</li>
+                        <li>满分代码有完善的高位消隐逻辑，从高位到低位依次判断</li>
+                        <li>满分代码的消隐逻辑是：<span class="highlight">如果这一位是0且前面所有高位都是0，则显示空白</span></li>
+                    </ul>
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>修正显示字符：</strong>频率界面用"F"（11），湿度用"H"（12），距离用"A"（13），参数用"P"（14）</li>
+                        <li><strong>添加消隐逻辑：</strong>从高位到低位判断，如果高位为0则显示空白</li>
+                        <li><strong>Hz显示：</strong>频率值应该直接显示，不用除以1000</li>
+                        <li><strong>kHz显示：</strong>需要添加小数点，显示格式为X.X kHz</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 第五个扣分点：PWM输出 -->
+            <div class="section partial">
+                <h2>⚠️ 扣分点5：PWM输出 (4分)</h2>
+                <div class="problem-box partial">
+                    <h3>问题描述</h3>
+                    <p>PWM输出偏差大，没有实现电机PWM控制。</p>
+                </div>
+
+                <div class="key-point">
+                    <strong>核心问题：</strong>您的代码完全没有实现PWM功能，而满分代码使用定时器2实现了1kHz的PWM电机控制。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码</h4>
+                        <pre>// 您的代码中完全没有PWM相关实现
+// 没有定时器2的初始化和中断处理
+// 没有PWM占空比控制</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>// 定时器2初始化 - 100us中断
+void Timer2_Init(void)
+{
+    AUXR &= 0xFB;
+    T2L = 0x9C;
+    T2H = 0xFF;
+    AUXR |= 0x10;
+    IE2 |= 0x04;
+    EA = 1;
+}
+
+// 定时器2中断 - PWM输出
+void Timer2_Isr(void) interrupt 12
+{
+    Pwm_Period = (++Pwm_Period) % 10;  // 0~9
+    Motor(Pwm_Period < 10 - Pwm_Compare);
+}
+
+// 在定时器1中断中根据频率设置占空比
+if (Freq_Value > Freq_Para_Khz_10x * 100)
+    Pwm_Compare = 8;  // 80%占空比
+else
+    Pwm_Compare = 2;  // 20%占空比</pre>
+                    </div>
+                </div>
+
+                <div class="key-point">
+                    <strong>PWM实现要点：</strong>
+                    <ul>
+                        <li>使用<span class="highlight">定时器2</span>，100us中断一次</li>
+                        <li>周期 = 10 × 100us = <span class="highlight">1ms (1kHz)</span></li>
+                        <li>占空比 = (10 - Pwm_Compare) / 10</li>
+                        <li>频率 > 参数时：80%占空比 (Pwm_Compare = 2)</li>
+                        <li>频率 ≤ 参数时：20%占空比 (Pwm_Compare = 8)</li>
+                    </ul>
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>添加定时器2：</strong>初始化定时器2，100us中断一次</li>
+                        <li><strong>实现PWM中断：</strong>每次中断计数器+1，模10后归零，根据比较值控制电机</li>
+                        <li><strong>设置占空比：</strong>在1秒定时器中断中根据频率与参数比较结果设置Pwm_Compare</li>
+                        <li><strong>Motor函数：</strong>在led.c中实现Motor函数控制P3^5引脚</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 第六个扣分点：参数设置 -->
+            <div class="section partial">
+                <h2>⚠️ 扣分点6：参数设置 (5分)</h2>
+                <div class="problem-box partial">
+                    <h3>问题描述</h3>
+                    <p>参数设置错误，进入参数设置界面时没有保存原始值，退出时没有应用新值。</p>
+                </div>
+
+                <div class="key-point">
+                    <strong>核心问题：</strong>满分代码实现了"临时变量"机制，在进入参数设置界面时保存原始参数值，退出时确认才写入。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码 (drover/main.c)</h4>
+                        <pre>// 您的参数直接修改，没有备份
+unsigned char Chan_SHIDU = 40;  // 直接修改这个值
+
+// 进入参数界面
+if(Key_Dome==4 && ui==2)
+{
+    ui = 3;  // 直接切换，没有保存原始值
+}
+
+// 调节参数
+if(Key_Dome==6 && ui_Can==1)
+    Chan_SHIDU = (Chan_SHIDU>=60)? 10 : Chan_SHIDU+10;</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>// 使用两组变量：原始值 + 临时值
+idata unsigned char Humidity_Para = 40;           // 原始参数
+idata unsigned char Humidity_Para_Ctrl = 0;      // 临时参数
+
+// 进入参数界面时：保存原始值到临时变量
+if (Key_Down == 4)
+{
+    Seg_Show_Mode = 3;
+    Para_Show_Mode = 0;
+    Freq_Para_Khz_Ctrl_10x = Freq_Para_Khz_10x;
+    Humidity_Para_Ctrl = Humidity_Para;
+    Distance_Para_M_Ctrl_10x = Distance_Para_M_10x;
+}
+
+// 退出参数界面时：将临时值复制回原始变量
+if (Key_Down == 4)
+{
+    Seg_Show_Mode = 0;
+    Freq_Para_Khz_10x = Freq_Para_Khz_Ctrl_10x;
+    Humidity_Para = Humidity_Para_Ctrl;
+    Distance_Para_M_10x = Distance_Para_M_Ctrl_10x;
+}</pre>
+                    </div>
+                </div>
+
+                <div class="key-point">
+                    <strong>参数设置界面的正确逻辑：</strong>
+                    <ul>
+                        <li>进入参数界面时：<span class="highlight">保存当前参数到临时变量</span></li>
+                        <li>在参数界面调节：<span class="highlight">修改的是临时变量，不影响显示的参数</span></li>
+                        <li>退出参数界面时：<span class="highlight">将临时变量复制回原始变量</span></li>
+                        <li>这样可以保证<span class="highlight">取消修改时能恢复原值</span></li>
+                    </ul>
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>添加临时变量：</strong>为每个参数添加一个"_Ctrl"后缀的临时变量</li>
+                        <li><strong>进入时保存：</strong>按S4进入参数界面时，将当前参数值保存到临时变量</li>
+                        <li><strong>调节时修改临时变量：</strong>按键S6/S7调节的是临时变量</li>
+                        <li><strong>退出时应用：</strong>再次按S4退出时，将临时变量复制回原始参数</li>
+                        <li><strong>参数范围修正：</strong>频率参数10~120kHz（步长5），湿度10~60%（步长10），距离0.1~1.2m（步长0.1）</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 额外扣分点：LED显示 -->
+            <div class="section partial">
+                <h2>⚠️ 额外扣分点：LED显示</h2>
+                <div class="problem-box partial">
+                    <h3>问题描述</h3>
+                    <p>LED指示不正确，特别是参数设置界面下的LED闪烁功能。</p>
+                </div>
+
+                <div class="key-point">
+                    <strong>核心问题：</strong>满分代码在参数设置界面下，当前调节的参数对应的LED会闪烁，而您的代码只是简单的显示。
+                </div>
+
+                <div class="code-comparison">
+                    <div class="code-box wrong">
+                        <h4>❌ 您的代码 (drover/main.c)</h4>
+                        <pre>// 只实现了简单的LED显示
+if(ui==0&&f100ms_t)
+    ucled[0] = 1;
+else ucled[0] = 0;
+
+if(ui==1&&f100ms_t)
+    ucled[1] = 1;
+else ucled[1] = 0;</pre>
+                    </div>
+                    <div class="code-box right">
+                        <h4>✓ 满分代码逻辑</h4>
+                        <pre>// 参数设置界面下的LED闪烁
+if (Seg_Show_Mode == 3)  // 参数设置界面
+{
+    ucLed[0] = Led_Freq_Light;   // 频率参数闪烁
+    ucLed[1] = Led_Humidity_Light; // 湿度参数闪烁
+    ucLed[2] = Led_Distance_Light; // 距离参数闪烁
+}
+else  // 数据显示界面
+{
+    ucLed[0] = (Seg_Show_Mode == 0);
+    ucLed[1] = (Seg_Show_Mode == 1);
+    ucLed[2] = (Seg_Show_Mode == 2);
+}
+
+// 公共的LED指示（条件报警）
+ucLed[3] = (Freq_Value > Freq_Para_Khz_10x * 100);
+ucLed[4] = (Humidity_Value > Humidity_Para);
+ucLed[5] = (Distance_Value > Distance_Para_M_10x * 10);</pre>
+                    </div>
+                </div>
+
+                <div class="solution">
+                    <h4>解决方案</h4>
+                    <ul>
+                        <li><strong>区分两种模式：</strong>数据显示界面和参数设置界面的LED逻辑不同</li>
+                        <li><strong>实现闪烁逻辑：</strong>使用100ms计数器控制LED闪烁</li>
+                        <li><strong>根据Para_Show_Mode：</strong>当前哪个参数被选中，哪个LED闪烁</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 总结 -->
+            <div class="section">
+                <h2>📝 总结</h2>
+                <div class="problem-box">
+                    <h3>本次考试暴露的主要问题</h3>
+                    <ol>
+                        <li><strong>EEPROM使用不当</strong>：没有正确实现读取和状态变化检测</li>
+                        <li><strong>缺少滤波算法</strong>：超声波数据没有进行平滑处理</li>
+                        <li><strong>DAC输出公式错误</strong>：线性映射的分子分母搞反了</li>
+                        <li><strong>PWM完全缺失</strong>：没有实现定时器2的PWM控制</li>
+                        <li><strong>参数设置机制不完善</strong>：没有使用临时变量保存原始值</li>
+                        <li><strong>显示格式不正确</strong>：数码管字符编码和消隐处理有问题</li>
+                    </ol>
+                </div>
+
+                <div class="key-point">
+                    <strong>建议：</strong>
+                    <ul>
+                        <li>仔细阅读题目要求，理解每个模块的功能</li>
+                        <li>参考满分代码的结构和实现方式</li>
+                        <li>注意边界条件的处理</li>
+                        <li>实现完整的滤波、状态机、参数管理机制</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>第十三届蓝桥杯单片机国赛 - 扣分点分析文档</p>
+            <p>Created for Learning Purpose</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+float rd_Ds18c20();

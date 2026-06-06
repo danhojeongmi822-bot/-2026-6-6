@@ -1,0 +1,276 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第十三届国赛单片机 扣分点教学解析</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #566074;
+      --line: #d9deea;
+      --bad: #bf1b2c;
+      --ok: #0d7a45;
+      --accent: #204ecf;
+      --soft: #eef3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 35%, var(--bg) 100%);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+    }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(13, 28, 69, 0.06);
+    }
+    .hero {
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+    h3 { margin: 6px 0; font-size: 17px; }
+    p { margin: 8px 0; }
+    .muted { color: var(--muted); }
+    .card { padding: 16px 18px; margin-top: 12px; }
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-right: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .bad { color: var(--bad); font-weight: 700; }
+    .ok { color: var(--ok); font-weight: 700; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: var(--soft);
+      font-weight: 700;
+    }
+    code {
+      background: #f1f4fb;
+      border: 1px solid #e3e8f5;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+    pre {
+      margin: 8px 0;
+      background: #0b1220;
+      color: #e8edf9;
+      border-radius: 10px;
+      padding: 12px;
+      overflow: auto;
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    ul { margin: 6px 0 0 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>第十三届国赛单片机 扣分点教学解析</h1>
+      <p class="muted">对比范围：你的工程 <code>drover/main.c + user/*.c</code> 与满分工程 <code>13+第十三届国赛_米醋工作室/src</code>。本讲义基于你提供的“我的错误”截图逐项定位根因。</p>
+      <p>
+        <span class="chip">定位方式：截图反推 + 代码对照</span>
+        <span class="chip">目标：解释扣分点，不改源码</span>
+        <span class="chip">输出：可复盘教学文档</span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>一、扣分点总览（按截图序号分组）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>截图序号</th>
+            <th>扣分现象</th>
+            <th>核心根因</th>
+            <th>主要代码位置</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1, 9, 11, 48, 58, 65</td>
+            <td>界面 LED 状态错误</td>
+            <td>把 L1-L3 在数据界面做成了闪烁；参数界面闪烁状态机缺失/周期不对</td>
+            <td><code>drover/main.c:280-293, 373-380</code></td>
+          </tr>
+          <tr>
+            <td>5, 25, 28, 66</td>
+            <td>数码管格式错误（F 25.5 / P1 9.0 / 界面错位）</td>
+            <td>kHz显示算法与消零条件错误；P1前导零未隐藏；进入参数界面未重置子页面</td>
+            <td><code>drover/main.c:93-105, 184-186, 226-236</code></td>
+          </tr>
+          <tr>
+            <td>13, 41, 62, 64</td>
+            <td>距离小于阈值时继电器仍吸合</td>
+            <td>用 cm 与 m 直接比较：<code>Jv_Li_CM &gt; Chan_JV_LI</code>（量纲错误）</td>
+            <td><code>drover/main.c:268-271</code></td>
+          </tr>
+          <tr>
+            <td>42, 61, 69, 70</td>
+            <td>EEPROM 计数/清零错误</td>
+            <td>只计“吸合”不计“断开”；周期性盲写EEPROM；湿度界面长按S7清零逻辑缺失</td>
+            <td><code>drover/main.c:47-54, 273-278, 218-262</code></td>
+          </tr>
+          <tr>
+            <td>44, 45, 46, 47, 67, 68</td>
+            <td>MOTOR 频率和占空比为0</td>
+            <td>工程没有 Timer2 PWM 通道与 Motor 控制实现</td>
+            <td><code>user/Timer.c:1-26</code>, <code>user/GPIO.c:30-54</code></td>
+          </tr>
+          <tr>
+            <td>27, 30, 37</td>
+            <td>参数界面闪烁周期错误</td>
+            <td>100ms 节拍只在 ui=0/1/2 运行，ui=3 时没有独立闪烁节拍逻辑</td>
+            <td><code>drover/main.c:373-380</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>二、逐类教学解析（对照满分代码）</h2>
+
+      <h3>1) LED 状态机错误</h3>
+      <p><span class="bad">现象：</span>数据界面本应 L1/L2/L3 常亮，你的代码让它们跟 <code>f100ms_t</code> 同步闪烁；参数界面应“当前参数灯闪烁”，你的实现没有完整状态机。</p>
+      <p><span class="bad">你的逻辑：</span><code>if(ui==0&&f100ms_t) ucled[0]=1</code> 等（<code>drover/main.c:280-293</code>）。</p>
+      <p><span class="ok">满分逻辑：</span>非参数界面时 L1-L3按页面常亮；参数界面时仅对应灯 100ms 翻转，其他清零（<code>src/user/main.c:265-423</code>）。</p>
+
+      <h3>2) 频率与参数显示格式错误</h3>
+      <p><span class="bad">现象：</span><code>F 25.5</code> 显示错成 <code>F 6.4</code> 类似，<code>P1 9.0</code> 显示成 <code>P1 09.0</code>，并出现 <code>P3 0.7</code> 错页。</p>
+      <p><span class="bad">根因A：</span>kHz显示用了 <code>float + 强制unsigned char</code> 并配了错误消零阈值（<code>drover/main.c:93-105</code>）。</p>
+      <p><span class="bad">根因B：</span>P1显示没有做“百位为空时隐藏前导0”（<code>drover/main.c:184-186</code>）。</p>
+      <p><span class="bad">根因C：</span>进入参数界面没把 <code>ui_Can</code> 复位到 0，导致切到参数界面不一定在 P1（<code>drover/main.c:226-236</code>）。</p>
+      <p><span class="ok">满分逻辑：</span>统一用整数（Hz 和“参数*10”）做显示切片，先处理前导消隐，再加小数点（<code>src/user/main.c:159-261</code>）。</p>
+
+      <h3>3) 继电器比较量纲错误 + 计数逻辑不完整</h3>
+      <p><span class="bad">现象：</span>“距离小于参数”仍吸合，计数长期停在1。</p>
+      <p><span class="bad">根因A：</span><code>Jv_Li_CM &gt; Chan_JV_LI</code> 把 cm 和 m 直接比较（<code>drover/main.c:268</code>）。</p>
+      <p><span class="bad">根因B：</span>只在吸合分支接收 <code>Rtcey()</code> 返回值，断开分支返回值被丢弃，导致“断开事件”不计数（<code>drover/main.c:268-278</code>）。</p>
+      <p><span class="ok">满分逻辑：</span>先得到当前继电器目标态，再与旧态比较，只要变边沿就计数+写EEPROM（<code>src/user/main.c:286-293</code>）。</p>
+
+      <h3>4) EEPROM 写入策略与长按清零</h3>
+      <p><span class="bad">现象：</span>E2PROM计数不对，长按S7&gt;1s不清零。</p>
+      <p><span class="bad">根因A：</span><code>EEPROM_Proc()</code> 每200ms盲写（<code>drover/main.c:47-54</code>），与“事件触发写入”规范不一致。</p>
+      <p><span class="bad">根因B：</span>湿度界面未实现 <code>Key_Down==7</code> 开始计时、<code>Key_Up==7</code> 判定并清零（<code>drover/main.c:218-262</code> 中缺失）。</p>
+      <p><span class="ok">满分逻辑：</span>长按计时在1ms中断推进，抬起后判断是否>=1s，满足才清零并写EEPROM（<code>src/user/main.c:77-87, 365-371</code>）。</p>
+
+      <h3>5) PWM 电机功能缺失</h3>
+      <p><span class="bad">现象：</span>评测显示 MOTOR 频率0Hz、占空比0（对应多条扣分）。</p>
+      <p><span class="bad">根因：</span>你的工程只有 Timer0/Timer1（<code>user/Timer.c:1-26</code>），没有 Timer2 100us中断、没有周期计数、没有 Motor 位控制分支（<code>user/GPIO.c</code> 仅继电器）。</p>
+      <p><span class="ok">满分逻辑：</span>Timer2中断每100us执行 <code>Pwm_Period=(Pwm_Period+1)%10</code>，并按阈值切换20%/80%占空比（<code>src/user/main.c:426-440</code>, <code>src/driver/led.c:36-48</code>）。</p>
+    </section>
+
+    <section class="card">
+      <h2>三、你可以直接照着改的“修复顺序”</h2>
+      <div class="grid">
+        <div>
+          <h3>Step 1（先修继电器与计数）</h3>
+          <ul>
+            <li>统一比较单位：用 cm 对 cm 或 m 对 m。</li>
+            <li>继电器状态变化检测必须包含吸合和断开两种边沿。</li>
+            <li>EEPROM 只在“计数变化”或“长按清零”事件写入。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Step 2（再修 LED 状态机）</h3>
+          <ul>
+            <li>数据界面：L1/L2/L3 常亮，不闪。</li>
+            <li>参数界面：仅当前参数对应灯 100ms 翻转。</li>
+            <li>每次切页都要清零无关闪烁计时器。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Step 3（修数码管格式）</h3>
+          <ul>
+            <li>频率显示改用整数切片，避免 float+强转。</li>
+            <li>P1 的前导0按规则消隐（9.0显示为 <code>P1 9.0</code>）。</li>
+            <li>进入参数界面时固定落在 P1（子页索引清零）。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Step 4（补 PWM）</h3>
+          <ul>
+            <li>补 Timer2 初始化与中断服务。</li>
+            <li>补 Motor 控制位（1kHz，20%/80%）。</li>
+            <li>频率阈值比较与参数单位保持一致。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>四、关键伪代码模板（教学版）</h2>
+      <pre>// 1) 继电器 + 计数 + EEPROM（事件触发写）
+relay_now = (distance_cm > distance_para_m * 100);
+if (relay_now != relay_old) {
+    Relay(relay_now);
+    relay_count++;
+    EEPROM_Write(&relay_count, 0, 1);
+    relay_old = relay_now;
+}
+
+// 2) 湿度界面长按S7清零（抬起生效）
+if (ui == HUMI_PAGE && key_down == 7) long_press_flag = 1;
+if (ui == HUMI_PAGE && key_up == 7) {
+    if (press_ms >= 1000) {
+        relay_count = 0;
+        EEPROM_Write(&relay_count, 0, 1);
+    }
+    long_press_flag = 0;
+}
+
+// 3) PWM (Timer2 100us)
+// 10个节拍=1ms => 1kHz
+pwm_period = (pwm_period + 1) % 10;
+Motor(pwm_period < (10 - pwm_compare)); // pwm_compare=8(80%) or 2(20%)
+</pre>
+    </section>
+
+    <section class="card">
+      <h2>五、结论</h2>
+      <p>你的扣分不是“某一行小bug”，而是 <strong>状态机设计差异</strong>：LED页面逻辑、继电器边沿计数、参数显示格式、长按事件处理、PWM子系统缺失。这些点全部和满分代码可直接建立一一对应关系。</p>
+      <p class="muted">建议你下一步先按“修复顺序”逐模块改，再逐条复测截图中的失败用例。这样能最快把分数拉回到稳定通过。</p>
+    </section>
+  </div>
+</body>
+</html>

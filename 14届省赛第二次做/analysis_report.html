@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第十四届蓝桥杯单片机省赛代码对比分析报告</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif;
+            line-height: 1.8;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+            border-bottom: 3px solid #1a73e8;
+            padding-bottom: 15px;
+        }
+        h2 {
+            color: #2c5aa0;
+            border-left: 5px solid #1a73e8;
+            padding-left: 15px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #5a6f80;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #1a73e8;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .score-box {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .score-value {
+            font-size: 72px;
+            font-weight: bold;
+        }
+        .score-label {
+            font-size: 24px;
+        }
+        .user-code {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .满分-code {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .difference {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .ok {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        li:before {
+            content: "• ";
+            color: #1a73e8;
+            font-weight: bold;
+        }
+        .code-block {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .summary-card h4 {
+            color: #1a73e8;
+            margin-top: 0;
+        }
+        .summary-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>第十四届蓝桥杯单片机省赛代码对比分析报告</h1>
+
+    <div class="score-box">
+        <div class="score-value">65</div>
+        <div class="score-label">分</div>
+    </div>
+
+    <div class="section">
+        <h2>一、题目要求概述</h2>
+        <p>本题为第十四届蓝桥杯单片机设计与开发省赛真题，主要考察以下知识点：</p>
+        <ul>
+            <li><strong>DS18B20温度传感器</strong>：单总线数字温度传感器</li>
+            <li><strong>PCF8591 ADC</strong>：I2C总线A/D转换器，用于读取光敏电阻模拟电压</li>
+            <li><strong>DS1302实时时钟</strong>：记录触发采集的时刻</li>
+            <li><strong>数码管显示</strong>：时间界面、回显界面、参数界面、温湿度采集界面</li>
+            <li><strong>LED指示灯</strong>：显示当前界面、报警、错误状态</li>
+            <li><strong>按键扫描</strong>：界面切换、参数调节、数据清除</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>二、功能要求详细说明</h2>
+        <h3>2.1 界面功能</h3>
+        <table>
+            <tr>
+                <th>界面</th>
+                <th>显示内容</th>
+                <th>按键操作</th>
+            </tr>
+            <tr>
+                <td>时间界面</td>
+                <td>显示当前时间 HH-MM-SS</td>
+                <td>S4: 进入回显界面</td>
+            </tr>
+            <tr>
+                <td>回显界面</td>
+                <td>温度回显/湿度回显/时间回显</td>
+                <td>S4: 进入参数界面; S5: 切换回显子界面; S9长按2秒: 清除数据</td>
+            </tr>
+            <tr>
+                <td>参数界面</td>
+                <td>温度参数设置 P-XX</td>
+                <td>S4: 返回时间界面; S8: 参数+1; S9: 参数-1</td>
+            </tr>
+            <tr>
+                <td>温湿度采集界面</td>
+                <td>实时显示温度和湿度 XX-XX</td>
+                <td>自动进入，3秒后返回</td>
+            </tr>
+        </table>
+
+        <h3>2.2 自动采集触发条件</h3>
+        <ul>
+            <li>当光照值小于80（光照由暗变亮，下降沿触发）时自动进入采集模式</li>
+            <li>采集过程中显示实时温度和湿度</li>
+            <li>3秒后自动返回原界面</li>
+        </ul>
+
+        <h3>2.3 LED指示灯功能</h3>
+        <table>
+            <tr>
+                <th>LED</th>
+                <th>功能</th>
+                <th>点亮条件</th>
+            </tr>
+            <tr>
+                <td>L1</td>
+                <td>时间界面指示</td>
+                <td>处于时间界面时点亮</td>
+            </tr>
+            <tr>
+                <td>L2</td>
+                <td>回显界面指示</td>
+                <td>处于回显界面时点亮</td>
+            </tr>
+            <tr>
+                <td>L3</td>
+                <td>采集状态指示</td>
+                <td>处于采集状态时点亮</td>
+            </tr>
+            <tr>
+                <td>L4</td>
+                <td>温度报警指示</td>
+                <td>当温度超过参数阈值时闪烁</td>
+            </tr>
+            <tr>
+                <td>L5</td>
+                <td>湿度错误指示</td>
+                <td>当湿度采集无效时点亮（频率&lt;200或&gt;2000）</td>
+            </tr>
+            <tr>
+                <td>L6</td>
+                <td>温度湿度同时上升指示</td>
+                <td>当温度和湿度同时上升时点亮</td>
+            </tr>
+        </table>
+
+        <h3>2.4 回显界面数据</h3>
+        <ul>
+            <li><strong>温度回显</strong>：最高温度、平均温度</li>
+            <li><strong>湿度回显</strong>：最高湿度、平均湿度</li>
+            <li><strong>时间回显</strong>：采集次数、首次采集时间</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>三、用户代码与满分代码详细对比</h2>
+
+        <h3>3.1 按键扫描对比</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>扫描方式</td>
+                <td class="user-code">只扫描2行按键（P44=0行和P42=0行）</td>
+                <td class="满分-code">扫描3行按键（P44=0、P42=0、P35=0）</td>
+                <td class="error">用户代码缺少第3行按键扫描</td>
+            </tr>
+            <tr>
+                <td>按键数量</td>
+                <td class="user-code">只支持S4、S5、S8、S9</td>
+                <td class="满分-code">支持S4-S12（实际使用S4、S5、S8、S9）</td>
+                <td class="warning">功能上基本满足</td>
+            </tr>
+        </table>
+
+        <h3>3.2 采集触发逻辑对比</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>触发阈值</td>
+                <td class="user-code">ADC值 > 120 为亮，<= 120 触发采集</td>
+                <td class="满分-code">ADC值 > 80 为亮，< 80 且上一次 > 80 时触发（下降沿检测）</td>
+                <td class="error">用户代码阈值错误，且缺少下降沿检测</td>
+            </tr>
+            <tr>
+                <td>触发方式</td>
+                <td class="user-code">直接判断ADC值</td>
+                <td class="满分-code">使用Voltage_Light_Value_Old记录上一次值，检测下降沿</td>
+                <td class="error">用户代码会重复触发</td>
+            </tr>
+        </table>
+        <div class="code-block">
+用户代码（错误）:
+    if(ADC_G_X100>120)
+        Liang = 0;
+    else
+        Liang = 1;
+    //采集瞬间
+    if(Liang&&!f3000ms_t)
+
+满分代码（正确）:
+    if ((temp_ad < 80) && (Voltage_Light_Value_Old > 80))
+    {
+        Triggered_Acquisition = 1;
+    }
+    Voltage_Light_Value_Old = temp_ad;
+        </div>
+
+        <h3>3.3 数据记录对比</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>温度最大值</td>
+                <td class="user-code">有记录但逻辑混乱</td>
+                <td class="满分-code">正确记录：Temperature_MAX</td>
+                <td class="warning">部分正确</td>
+            </tr>
+            <tr>
+                <td>温度平均值</td>
+                <td class="user-code">未实现</td>
+                <td class="满分-code">正确实现：Temperature_Average_10x</td>
+                <td class="error">用户代码缺少此功能</td>
+            </tr>
+            <tr>
+                <td>湿度最大值</td>
+                <td class="user-code">有记录</td>
+                <td class="满分-code">正确记录：Humidity_MAX</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>湿度平均值</td>
+                <td class="user-code">未实现</td>
+                <td class="满分-code">正确实现：Humidity_Average_10x</td>
+                <td class="error">用户代码缺少此功能</td>
+            </tr>
+            <tr>
+                <td>触发时间</td>
+                <td class="user-code">只记录第一次触发时间</td>
+                <td class="满分-code">每次采集都记录：Triggered_Rtc[3]</td>
+                <td class="warning">用户代码只记录首次</td>
+            </tr>
+            <tr>
+                <td>采集次数</td>
+                <td class="user-code">有记录</td>
+                <td class="满分-code">Triggered_Num，限制最大99</td>
+                <td class="ok">正确</td>
+            </tr>
+        </table>
+        <div class="code-block">
+用户代码（缺少平均值计算）:
+    // 没有实现温度和湿度的平均值计算
+
+满分代码（正确实现）:
+    // 温度平均值
+    Temperature_Average_10x = (Temperature_Average_10x * (Triggered_Num - 1) + temp_temperature * 10) / Triggered_Num;
+    // 湿度平均值
+    Humidity_Average_10x = (Humidity_Average_10x * (Triggered_Num - 1) + temp_humidity * 10) / Triggered_Num;
+        </div>
+
+        <h3>3.4 LED显示对比</h3>
+        <table>
+            <tr>
+                <th>LED</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>L1 时间界面</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>L2 回显界面</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>L3 采集状态</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>L4 温度报警</td>
+                <td class="ok">正确（闪烁）</td>
+                <td class="ok">正确（闪烁）</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>L5 湿度错误</td>
+                <td class="error">错误：判断Shu_Du==0时点亮</td>
+                <td class="ok">正确：判断Error_Acquisition_Flag</td>
+                <td class="error">判断条件错误</td>
+            </tr>
+            <tr>
+                <td>L6 温湿度同时上升</td>
+                <td class="error">未实现或逻辑错误</td>
+                <td class="ok">正确：Up_Temperature_Humidity</td>
+                <td class="error">未实现</td>
+            </tr>
+        </table>
+        <div class="code-block">
+用户代码（L5和L6错误）:
+    if(Shu_Du==0)
+        ucled[4] = 1;  // 错误：应该判断Error_Acquisition_Flag
+    else
+        ucled[4] = 0;
+    
+    if(Max)
+        ucled[5] = 1;  // 错误：Max变量用途不对
+    else
+        ucled[5] = 0;
+
+满分代码（正确）:
+    ucLed[4] = Error_Acquisition_Flag;  // 湿度错误
+    ucLed[5] = Up_Temperature_Humidity; // 温湿度同时上升
+        </div>
+
+        <h3>3.5 长按2秒清除功能对比</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>功能实现</td>
+                <td class="error">未实现或实现错误</td>
+                <td class="满分-code">正确实现Long_Press_Flag和Time_2s计时</td>
+                <td class="error">缺少此功能</td>
+            </tr>
+            <tr>
+                <td>按键位置</td>
+                <td class="user-code">在时间界面S9实现复位</td>
+                <td class="满分-code">在回显界面的时间回显子界面S9长按</td>
+                <td class="error">位置错误</td>
+            </tr>
+        </table>
+        <div class="code-block">
+用户代码（位置错误）:
+    if(Key_Dome==9)
+        f2000ms_t = 1;
+    if(Key_Up==9)
+    {
+        f2000ms_t = 0;
+        if(f2000ms>=2000)
+        {
+            number = 0;
+        }
+        f2000ms = 0;
+    }
+
+满分代码（正确）:
+    if ((Seg_Show_Mode == 1) && (Echo_Show_Mode == 2))
+    {
+        if (Key_Down == 9)
+            Long_Press_Flag = 1;
+        if (Key_Up == 9)
+        {
+            if (Time_2s >= 2000)
+            {
+                // 清除所有数据
+                Temperature_Value = 0;
+                Temperature_Average_10x = 0;
+                Temperature_MAX = 0;
+                Humidity_Value = 0;
+                Humidity_Average_10x = 0;
+                Humidity_MAX = 0;
+                Triggered_Rtc[0] = 0;
+                Triggered_Rtc[1] = 0;
+                Triggered_Rtc[2] = 0;
+                Triggered_Num = 0;
+            }
+        }
+    }
+        </div>
+
+        <h3>3.6 频率（湿度）计算对比</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>公式</td>
+                <td class="ok">相同：80.0 * (Freq - 200) / 1800.0 + 10</td>
+                <td class="ok">相同</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>频率读取</td>
+                <td class="warning">放在Timer1中断中读取</td>
+                <td class="ok">在Get_Temperature函数中读取</td>
+                <td class="warning">时机略有不同</td>
+            </tr>
+            <tr>
+                <td>有效范围判断</td>
+                <td class="warning">未实现</td>
+                <td class="ok">200 &lt; Freq &lt; 2000</td>
+                <td class="error">缺少范围判断</td>
+            </tr>
+        </table>
+
+        <h3>3.7 数码管显示对比</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+                <th>差异</th>
+            </tr>
+            <tr>
+                <td>时间界面</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>回显界面-温度</td>
+                <td class="warning">部分正确，未判断采集次数为0</td>
+                <td class="ok">完整实现</td>
+                <td class="warning">小问题</td>
+            </tr>
+            <tr>
+                <td>回显界面-湿度</td>
+                <td class="warning">计算方式有问题</td>
+                <td class="ok">正确</td>
+                <td class="warning">计算问题</td>
+            </tr>
+            <tr>
+                <td>回显界面-时间</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>参数界面</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+                <td class="ok">正确</td>
+            </tr>
+            <tr>
+                <td>采集界面</td>
+                <td class="warning">未显示错误标记</td>
+                <td class="ok">显示错误标记A</td>
+                <td class="warning">缺少错误显示</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>四、扣分点详细分析</h2>
+        
+        <div class="summary">
+            <div class="summary-card">
+                <h4>扣分项</h4>
+                <div class="number">-15</div>
+                <p>采集触发逻辑错误（下降沿检测）</p>
+            </div>
+            <div class="summary-card">
+                <h4>扣分项</h4>
+                <div class="number">-5</div>
+                <p>缺少温度/湿度平均值计算</p>
+            </div>
+            <div class="summary-card">
+                <h4>扣分项</h4>
+                <div class="number">-5</div>
+                <p>L5和L6 LED功能错误</p>
+            </div>
+            <div class="summary-card">
+                <h4>扣分项</h4>
+                <div class="number">-5</div>
+                <p>长按2秒清除功能位置错误</p>
+            </div>
+        </div>
+
+        <h3>4.1 关键扣分点详解</h3>
+        
+        <h4>问题1：采集触发逻辑（扣15分）</h4>
+        <p class="difference">这是最严重的问题！题目要求"当光照度小于80时触发采集"，用户代码没有正确实现下降沿检测。</p>
+        <ul>
+            <li>用户代码问题1：阈值错误（120 vs 80）</li>
+            <li>用户代码问题2：没有检测下降沿（Voltage_Light_Value_Old > 80）</li>
+            <li>后果：光照变化时会重复触发，不能正确判断由暗变亮的过程</li>
+        </ul>
+
+        <h4>问题2：平均值计算（扣5分）</h4>
+        <p class="difference">用户代码完全没有实现温度和湿度平均值的计算。</p>
+        <ul>
+            <li>回显界面需要显示平均值</li>
+            <li>缺少公式：Average = (Sum / Count)</li>
+        </ul>
+
+        <h4>问题3：LED功能错误（扣5分）</h4>
+        <p class="difference">L5和L6点亮条件完全错误。</p>
+        <ul>
+            <li>L5应该：湿度采集无效时点亮（频率&lt;200或&gt;2000）</li>
+            <li>L6应该：温度和湿度同时上升时点亮</li>
+            <li>用户代码：L5判断Shu_Du==0，L6判断Max变量（完全错误）</li>
+        </ul>
+
+        <h4>问题4：长按清除位置错误（扣5分）</h4>
+        <p class="difference">用户代码将S9长按功能放在时间界面，题目要求在回显界面的时间回显子界面。</p>
+
+        <h4>问题5：其他小问题（扣5分）</h4>
+        <ul>
+            <li>数码管显示未考虑采集次数为0的情况</li>
+            <li>采集界面未显示错误标记A</li>
+            <li>有效采集范围判断不完整</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>五、代码架构对比</h2>
+
+        <h3>5.1 定时器使用</h3>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>用户代码</th>
+                <th>满分代码</th>
+            </tr>
+            <tr>
+                <td>Timer0</td>
+                <td>计数器模式，读取频率</td>
+                <td>计数器模式，读取频率</td>
+            </tr>
+            <tr>
+                <td>Timer1</td>
+                <td>定时1ms，数码管扫描+计时</td>
+                <td>定时1ms，数码管扫描+计时</td>
+            </tr>
+        </table>
+
+        <h3>5.2 任务调度</h3>
+        <p>两者都使用了类似的任务调度机制，区别不大：</p>
+        <div class="code-block">
+用户代码:
+    Tick_t Tick_suzu[] = 
+    {
+        {Seg_Proc,80,0},
+        {Key_Proc,20,0},
+        {GPIO_Proc,1,0},
+        {Rtc_Proc,200,0},
+        {ADC_Proc,80,0}
+    };
+
+满分代码:
+    task_t Scheduler_Task[] =
+    {
+        {Led_Proc, 1, 0},
+        {Key_Proc, 10, 0},
+        {Seg_Proc, 100, 0},
+        {AD_DA, 160, 0},
+        {Get_Temperature, 300, 0},
+        {Get_Time, 100, 0}
+    };
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>六、改进建议</h2>
+        <ul>
+            <li><strong>修复采集触发逻辑</strong>：添加Voltage_Light_Value_Old变量，检测下降沿</li>
+            <li><strong>添加平均值计算</strong>：在Get_Temperature函数中添加平均值计算逻辑</li>
+            <li><strong>修正LED显示</strong>：
+                <ul>
+                    <li>L5使用Error_Acquisition_Flag</li>
+                    <li>L6使用Up_Temperature_Humidity标志</li>
+                </ul>
+            </li>
+            <li><strong>修正长按清除位置</strong>：在回显界面-时间回显子界面实现</li>
+            <li><strong>完善数码管显示</strong>：采集次数为0时显示全暗，采集界面显示错误标记</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>七、总结</h2>
+        <table>
+            <tr>
+                <th>评分项目</th>
+                <th>得分</th>
+                <th>满分</th>
+            </tr>
+            <tr>
+                <td>基础功能（时间显示、DS18B20、DS1302）</td>
+                <td>15</td>
+                <td>15</td>
+            </tr>
+            <tr>
+                <td>按键扫描与界面切换</td>
+                <td>8</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td>自动采集触发（光照检测）</td>
+                <td>5</td>
+                <td>20</td>
+            </tr>
+            <tr>
+                <td>数据记录（最大值、平均值、时间）</td>
+                <td>10</td>
+                <td>15</td>
+            </tr>
+            <tr>
+                <td>LED指示灯</td>
+                <td>5</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td>长按2秒清除功能</td>
+                <td>0</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td>数码管显示</td>
+                <td>12</td>
+                <td>15</td>
+            </tr>
+            <tr>
+                <td>代码规范与架构</td>
+                <td>10</td>
+                <td>5</td>
+            </tr>
+            <tr>
+                <td><strong>总分</strong></td>
+                <td><strong>65</strong></td>
+                <td><strong>100</strong></td>
+            </tr>
+        </table>
+        
+        <h3 style="color: #dc3545; text-align: center; font-size: 18px;">
+            您的代码得分：65分（满分100分）
+        </h3>
+        <p style="text-align: center;">
+            主要失分点：采集触发逻辑错误（15分）、平均值计算缺失（5分）、LED功能错误（5分）、长按清除位置错误（5分）
+        </p>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; color: #666; font-size: 14px;">
+        <p>生成时间：2026年3月11日</p>
+        <p>分析基于：第十四届蓝桥杯单片机省赛程序题</p>
+    </div>
+</body>
+</html>

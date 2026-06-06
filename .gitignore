@@ -1,0 +1,37 @@
+# Keil5 编译产物
+*.o
+*.d
+*.axf
+*.hex
+*.lst
+*.map
+*.htm
+*.lnp
+*.sct
+*.dep
+*.crf
+*.tra
+*.i
+*.s
+*.lst
+*.htm
+*.build_log.htm
+
+# 编译输出目录
+Listings/
+Objects/
+Output/
+DebugConfig/
+RTE/
+
+# 压缩包（不需要上传）
+*.rar
+*.zip
+*.7z
+
+# 其他
+*.bak
+*.backup
+*.orig
+.vscode/
+.idea/
